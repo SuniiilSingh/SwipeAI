@@ -1016,7 +1016,18 @@
       <div class="phone-row">
         <div class="phone-input-wrap">
           <div class="phone-prefix" id="accountPrefix">🇮🇳 +91</div>
-          <input type="tel" id="userAccountInput" class="phone-input" placeholder="Enter 10-digit mobile number" maxlength="10" value="" autofocus oninput="handleAccountInput(this.value)" onkeydown="if(event.key==='Enter')verifyAccount()">
+          <input type="tel" 
+                 inputmode="numeric" 
+                 pattern="[0-9]*" 
+                 id="userAccountInput" 
+                 class="phone-input" 
+                 placeholder="Enter 10-digit mobile number" 
+                 maxlength="10" 
+                 value="" 
+                 autofocus 
+                 oninput="handleAccountInput(this.value)" 
+                 onkeydown="handleAccountKeyDown(event)"
+                 onpaste="setTimeout(() => handleAccountInput(this.value), 0)">
         </div>
         <button class="verify-btn" onclick="verifyAccount()">Verify Account →</button>
       </div>
@@ -1307,7 +1318,7 @@
         <!-- Manual UTR Entry Fallback -->
         <button class="manual-utr-toggle" onclick="toggleUtrBox()">Have 12-digit UTR reference? Enter here</button>
         <div id="manualUtrBox" class="manual-utr-box">
-          <input type="text" id="manualUtrInput" class="utr-input" placeholder="e.g. 412389102938 (12 digits)" maxlength="16">
+          <input type="text" inputmode="numeric" pattern="[0-9]*" id="manualUtrInput" class="utr-input" placeholder="e.g. 412389102938 (12 digits)" maxlength="16" oninput="this.value = this.value.replace(/\D/g, '').slice(0, 16)">
           <button class="utr-submit-btn" onclick="submitManualUtr()">Confirm Payment with UTR</button>
         </div>
 
@@ -1401,14 +1412,19 @@
         tabEmail.classList.remove('active');
         prefix.innerHTML = '🇮🇳 +91';
         input.type = 'tel';
+        input.inputMode = 'numeric';
+        input.setAttribute('pattern', '[0-9]*');
         input.placeholder = 'Enter 10-digit mobile number';
         input.maxLength = 10;
-        input.value = verifiedPhone ? verifiedPhone.replace('+91', '') : '';
+        const currentVal = input.value || '';
+        input.value = verifiedPhone ? verifiedPhone.replace('+91', '').replace(/\D/g, '').slice(0, 10) : currentVal.replace(/\D/g, '').slice(0, 10);
       } else {
         tabEmail.classList.add('active');
         tabMobile.classList.remove('active');
         prefix.innerHTML = '✉️';
         input.type = 'email';
+        input.inputMode = 'email';
+        input.removeAttribute('pattern');
         input.placeholder = 'Enter registered email (e.g. name@gmail.com)';
         input.removeAttribute('maxLength');
         input.value = verifiedEmail || (verifiedAccount && verifiedAccount.includes('@') ? verifiedAccount : '');
@@ -1416,10 +1432,45 @@
       input.focus();
     }
 
+    function handleAccountKeyDown(event) {
+      if (event.key === 'Enter') {
+        verifyAccount();
+        return;
+      }
+      if (currentAccountType === 'mobile') {
+        // If user typed '@', auto switch to email
+        if (event.key === '@') {
+          switchAccountType('email');
+          return;
+        }
+        // Allow navigation & standard control keys
+        const allowedKeys = ['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab', 'Home', 'End', 'Escape'];
+        if (allowedKeys.includes(event.key)) {
+          return;
+        }
+        // Allow keyboard shortcuts (Ctrl/Cmd + C, V, A, X, Z)
+        if (event.ctrlKey || event.metaKey) {
+          return;
+        }
+        // Disallow any non-digit character (e.g. letters, punctuation, spaces)
+        if (!/^[0-9]$/.test(event.key)) {
+          event.preventDefault();
+        }
+      }
+    }
+
     function handleAccountInput(val) {
       if (val && val.includes('@') && currentAccountType !== 'email') {
         switchAccountType('email');
         document.getElementById('userAccountInput').value = val;
+        return;
+      }
+      if (currentAccountType === 'mobile') {
+        // Strip any non-digit characters and limit to 10 digits
+        const digitsOnly = (val || '').replace(/\D/g, '').slice(0, 10);
+        if (val !== digitsOnly) {
+          document.getElementById('userAccountInput').value = digitsOnly;
+        }
       }
     }
 
