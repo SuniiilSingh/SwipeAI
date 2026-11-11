@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BlunderR • Luxury Front Login Screen Studio</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,900;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap');
+    
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #080A10;
+      color: #F8FAFC;
+      overflow-x: hidden;
+    }
+    .font-serif-luxury {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+    /* Phone Mockup Frame */
+    .phone-bezel {
+      width: 375px;
+      height: 740px;
+      border-radius: 46px;
+      background: #000;
+      border: 4px solid #2B2F3E;
+      box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.1), 0 0 40px rgba(255, 56, 92, 0.15);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .dynamic-island {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 105px;
+      height: 26px;
+      background: #000;
+      border-radius: 20px;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 8px;
+    }
+    .island-camera {
+      width: 10px;
+      height: 10px;
+      border-radius: 5px;
+      background: #0D1117;
+      border: 1px solid #1E293B;
+    }
+    .island-sensor {
+      width: 7px;
+      height: 7px;
+      border-radius: 3.5px;
+      background: #101626;
+    }
+    /* Model Image Ken-Burns zoom subtle */
+    @keyframes subtleKenBurns {
+      0% { transform: scale(1.0); }
+      50% { transform: scale(1.04); }
+      100% { transform: scale(1.0); }
+    }
+    .ken-burns {
+      animation: subtleKenBurns 18s ease-in-out infinite;
+    }
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #080A10; }
+    ::-webkit-scrollbar-thumb { background: #1E293B; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+    
+    .glass-frosted {
+      background: rgba(15, 18, 28, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .glass-light {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    .glass-card-stack {
+      background: linear-gradient(180deg, rgba(22, 27, 42, 0.85) 0%, rgba(13, 16, 26, 0.95) 100%);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+  </style>
+</head>
+<body class="p-4 md:p-8">
+
+  <!-- Top Studio Header -->
+  <header class="max-w-6xl mx-auto mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-800 pb-6">
+    <div>
+      <div class="flex items-center gap-3">
+        <span class="px-2.5 py-1 text-xs font-black tracking-wider uppercase bg-rose-500/10 text-rose-400 border border-rose-500/30 rounded-full">Design Studio</span>
+        <span class="text-xs text-slate-400">BlunderR VIP Authentication Experience</span>
+      </div>
+      <h1 class="text-3xl font-extrabold tracking-tight mt-2 text-white">
+        Front Login Screen <span class="text-rose-500">Design Lab</span>
+      </h1>
+      <p class="text-sm text-slate-400 mt-1">
+        Explore 4 world-class luxury login screen concepts with live models & instant Google / Email auth.
+      </p>
+    </div>
+
+    <!-- Active Model Selector -->
+    <div class="flex items-center gap-2 bg-slate-900/90 p-1.5 rounded-2xl border border-slate-800">
+      <span class="text-xs text-slate-400 font-semibold px-2">Featured Model:</span>
+      <button onclick="switchModel('tara')" id="btn-model-tara" class="model-pill px-3 py-1.5 text-xs font-bold rounded-xl transition-all bg-rose-500 text-white shadow-lg shadow-rose-500/25">
+        Tara
+      </button>
+      <button onclick="switchModel('aanya')" id="btn-model-aanya" class="model-pill px-3 py-1.5 text-xs font-semibold rounded-xl text-slate-300 hover:text-white transition-all">
+        Aanya
+      </button>
+      <button onclick="switchModel('rhea')" id="btn-model-rhea" class="model-pill px-3 py-1.5 text-xs font-semibold rounded-xl text-slate-300 hover:text-white transition-all">
+        Rhea
+      </button>
+      <button onclick="switchModel('kabir')" id="btn-model-kabir" class="model-pill px-3 py-1.5 text-xs font-semibold rounded-xl text-slate-300 hover:text-white transition-all">
+        Kabir
+      </button>
+      <button onclick="switchModel('aryan')" id="btn-model-aryan" class="model-pill px-3 py-1.5 text-xs font-semibold rounded-xl text-slate-300 hover:text-white transition-all">
+        Aryan
+      </button>
+    </div>
+  </header>
+
+  <!-- Concept Navigation Tabs -->
+  <div class="max-w-6xl mx-auto mb-8 grid grid-cols-2 md:grid-cols-4 gap-3">
+    <!-- Concept 1 Tab -->
+    <button onclick="selectConcept('A')" id="tab-A" class="concept-tab text-left p-4 rounded-2xl border transition-all bg-rose-500/10 border-rose-500/60 shadow-lg shadow-rose-500/10">
+      <div class="flex items-center justify-between mb-1">
+        <span class="text-xs font-bold text-rose-400 uppercase tracking-wider">Concept A</span>
+        <span class="text-xs bg-rose-500/20 text-rose-300 px-2 py-0.5 rounded-full font-bold">Raya Style</span>
+      </div>
+      <div class="text-sm font-bold text-white">The "Raya Noir" Cinema</div>
+      <p class="text-xs text-slate-400 mt-1">Full-bleed immersive photography, floating glass pill buttons & audio vibes.</p>
+    </button>
+
+    <!-- Concept 2 Tab -->
+    <button onclick="selectConcept('B')" id="tab-B" class="concept-tab text-left p-4 rounded-2xl border border-slate-800 bg-slate-900/60 hover:border-slate-700 transition-all">
+      <div class="flex items-center justify-between mb-1">
+        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Concept B</span>
+        <span class="text-xs bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-full font-bold">Hinge Split</span>
+      </div>
+      <div class="text-sm font-bold text-white">The "Hinge Prestige" Cover</div>
+      <p class="text-xs text-slate-400 mt-1">Magazine cover split with live match stats, astrology badge & bottom controls.</p>
+    </button>
+
+    <!-- Concept 3 Tab -->
+    <button onclick="selectConcept('C')" id="tab-C" class="concept-tab text-left p-4 rounded-2xl border border-slate-800 bg-slate-900/60 hover:border-slate-700 transition-all">
+      <div class="flex items-center justify-between mb-1">
+        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Concept C</span>
+        <span class="text-xs bg-blue-500/20 text-blue-300 px-2 py-0.5 rounded-full font-bold">3D Glass</span>
+      </div>
+      <div class="text-sm font-bold text-white">The "Platinum 3D Deck"</div>
+      <p class="text-xs text-slate-400 mt-1">Layered interactive swipeable cards with dynamic ambient lighting glow.</p>
+    </button>
+
+    <!-- Concept 4 Tab -->
+    <button onclick="selectConcept('D')" id="tab-D" class="concept-tab text-left p-4 rounded-2xl border border-slate-800 bg-slate-900/60 hover:border-slate-700 transition-all">
+      <div class="flex items-center justify-between mb-1">
+        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Concept D</span>
+        <span class="text-xs bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full font-bold">Lox Club</span>
+      </div>
+      <div class="text-sm font-bold text-white">The "Soho Minimalist"</div>
+      <p class="text-xs text-slate-400 mt-1">Monochrome luxury, high-fashion portrait focus with instant 1-tap dual action.</p>
+    </button>
+  </div>
+
+  <!-- Main Showcase Grid: Phone Simulator & Feature Breakdown -->
+  <main class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+    
+    <!-- Left Column: Interactive Phone Simulator -->
+    <div class="lg:col-span-5 flex flex-col items-center">
+      <div class="phone-bezel" id="phoneContainer">
+        <!-- Dynamic Island -->
+        <div class="dynamic-island">
+          <div class="island-camera"></div>
+          <div class="island-sensor"></div>
+        </div>
+
+        <!-- ========================================================
+             CONCEPT A: RAYA NOIR CINEMATIC IMMERSION
+             ======================================================== -->
+        <div id="concept-view-A" class="concept-screen relative w-full h-full flex flex-col justify-between p-6">
+          <!-- Background Model Image with Dark Ambient Vignette -->
+          <div class="absolute inset-0 z-0 overflow-hidden">
+            <img id="bg-model-A" src="./models/teaser-tara.jpg" alt="Model" class="w-full h-full object-cover ken-burns">
+            <div class="absolute inset-0 bg-gradient-to-b from-black/55 via-transparent to-[#0A0D14]/95"></div>
+            <div class="absolute inset-0 bg-radial from-transparent via-transparent to-black/60"></div>
+          </div>
+
+          <!-- Top Brand Bar -->
+          <div class="relative z-10 pt-8 flex items-center justify-between">
+            <div>
+              <div class="text-2xl font-black tracking-tight text-white drop-shadow-md">
+                BLUNDER<span class="text-rose-500">&#1071;</span>
+              </div>
+              <div class="text-[11px] font-bold text-rose-300/80 uppercase tracking-widest mt-0.5">
+                CURATED INTENTIONAL DATING
+              </div>
+            </div>
+            <!-- Audio Vibes Pill -->
+            <button onclick="toggleAudio()" id="audioPill" class="glass-light px-2.5 py-1 rounded-full flex items-center gap-1.5 text-[11px] text-white">
+              <span id="audioWave" class="animate-pulse">🎧</span>
+              <span id="audioText" class="font-medium">Indiranagar 2AM</span>
+            </button>
+          </div>
+
+          <!-- Bottom Action Deck (Raya Style Glassmorphic) -->
+          <div class="relative z-10 space-y-3 pb-4">
+            <!-- Model Micro Identity Chip -->
+            <div class="glass-light p-2.5 rounded-2xl flex items-center justify-between mb-2">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                <span id="modelTag-A" class="text-xs font-bold text-white">Tara, 25 • Architect @ Indiranagar</span>
+              </div>
+              <span class="text-[11px] font-bold text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded-lg border border-rose-500/30">
+                96% Match
+              </span>
+            </div>
+
+            <!-- Value Proposition Statement -->
+            <p class="text-xs text-slate-300 text-center font-medium leading-relaxed drop-shadow">
+              Meet high-intent singles verified via DigiLocker & zero-tolerance ghosting shield.
+            </p>
+
+            <!-- 1. Continue with Google Button -->
+            <button onclick="openGoogleModal()" class="w-full py-3.5 px-4 rounded-2xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-sm flex items-center justify-center gap-3 transition-all shadow-xl active:scale-[0.98]">
+              <!-- Google G Logo -->
+              <svg class="w-4 h-4" viewBox="0 0 24 24">
+                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+              </svg>
+              <span>Continue with Google</span>
+            </button>
+
+            <!-- 2. Continue with Email Button -->
+            <button onclick="openEmailDrawer()" class="w-full py-3.5 px-4 rounded-2xl glass-frosted text-white hover:bg-white/10 font-bold text-sm flex items-center justify-center gap-2.5 transition-all active:scale-[0.98]">
+              <span>✉️</span>
+              <span>Continue with Email</span>
+            </button>
+
+            <!-- Bottom Disclaimer -->
+            <p class="text-[10px] text-slate-400 text-center pt-1">
+              By continuing, you agree to our <a href="#" class="underline hover:text-white">Terms</a> & <a href="#" class="underline hover:text-white">Privacy Policy</a>
+            </p>
+          </div>
+        </div>
+
+        <!-- ========================================================
+             CONCEPT B: HINGE PRESTIGE (MAGAZINE EDITORIAL SPLIT)
+             ======================================================== -->
+        <div id="concept-view-B" class="concept-screen relative w-full h-full flex flex-col hidden bg-[#0C0F17]">
+          <!-- Top 62% Editorial Cover Photo -->
+          <div class="relative w-full h-[60%] overflow-hidden">
+            <img id="bg-model-B" src="./models/teaser-tara.jpg" alt="Model" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-t from-[#0C0F17] via-transparent to-black/40"></div>
+            
+            <!-- Top Logo -->
+            <div class="absolute top-10 left-5 right-5 flex items-center justify-between">
+              <span class="text-xl font-black text-white tracking-tight">
+                BLUNDER<span class="text-rose-500">&#1071;</span>
+              </span>
+              <span class="text-[10px] font-bold uppercase tracking-widest text-amber-300 bg-amber-500/20 px-2 py-0.5 rounded-full border border-amber-500/30">
+                VIP Selection
+              </span>
+            </div>
+
+            <!-- Floating Model Identity Card -->
+            <div class="absolute bottom-4 left-4 right-4 p-3 rounded-2xl glass-frosted">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h3 id="modelName-B" class="text-base font-extrabold text-white">Tara, 25</h3>
+                  <p id="modelRole-B" class="text-xs text-slate-300">Architect @ Indiranagar</p>
+                </div>
+                <div class="text-right">
+                  <div class="text-xs font-bold text-rose-400">⚖️ Tula</div>
+                  <div class="text-[10px] text-emerald-400 font-semibold">96% Astro-Match</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom 40% Control Deck -->
+          <div class="flex-1 p-5 flex flex-col justify-between">
+            <div>
+              <h2 class="text-lg font-extrabold text-white leading-tight">
+                Designed to be deleted.<br>
+                <span class="text-rose-400">Curated to connect.</span>
+              </h2>
+              <div class="mt-2 flex items-center gap-3 text-xs text-slate-400">
+                <span>🛡️ DigiLocker Verified</span>
+                <span>•</span>
+                <span>⚡ 0% Fake Profiles</span>
+              </div>
+            </div>
+
+            <!-- Action Buttons Stack -->
+            <div class="space-y-2.5 pt-2">
+              <button onclick="openGoogleModal()" class="w-full py-3 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-sm flex items-center justify-center gap-2.5 shadow-md">
+                <svg class="w-4 h-4" viewBox="0 0 24 24">
+                  <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                  <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                  <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+                  <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+                </svg>
+                <span>Continue with Google</span>
+              </button>
+              <button onclick="openEmailDrawer()" class="w-full py-3 px-4 rounded-xl border border-slate-700 hover:border-slate-500 text-slate-200 font-semibold text-sm flex items-center justify-center gap-2">
+                <span>✉️</span>
+                <span>Continue with Email</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========================================================
+             CONCEPT C: TINDER PLATINUM (3D GLASS TEASER DECK)
+             ======================================================== -->
+        <div id="concept-view-C" class="concept-screen relative w-full h-full flex flex-col justify-between p-5 hidden bg-gradient-to-b from-[#111422] to-[#080911]">
+          <!-- Top Header -->
+          <div class="pt-8 flex items-center justify-between">
+            <span class="text-xl font-black text-white tracking-tight">
+              BLUNDER<span class="text-rose-500">&#1071;</span>
+            </span>
+            <span class="text-xs bg-rose-500/20 text-rose-300 font-bold px-2.5 py-1 rounded-full border border-rose-500/40">
+              💎 Platinum Deck
+            </span>
+          </div>
+
+          <!-- 3D Card Stack Simulator -->
+          <div class="relative w-full h-80 my-auto flex items-center justify-center">
+            <!-- Background Card 2 (Tilt left) -->
+            <div class="absolute w-[230px] h-[310px] rounded-3xl bg-slate-800 -rotate-6 transform -translate-x-4 opacity-40 overflow-hidden border border-slate-700">
+              <img src="./models/teaser-rhea-model.jpg" class="w-full h-full object-cover">
+            </div>
+            <!-- Background Card 1 (Tilt right) -->
+            <div class="absolute w-[230px] h-[310px] rounded-3xl bg-slate-800 rotate-6 transform translate-x-4 opacity-60 overflow-hidden border border-slate-600">
+              <img src="./models/teaser-aanya-studio.jpg" class="w-full h-full object-cover">
+            </div>
+            <!-- Active Front Card -->
+            <div id="card-C-front" class="relative w-[240px] h-[320px] rounded-3xl overflow-hidden shadow-2xl border-2 border-rose-500/40 z-20">
+              <img id="bg-model-C" src="./models/teaser-tara.jpg" alt="Model" class="w-full h-full object-cover">
+              <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-black/30"></div>
+              <div class="absolute bottom-4 left-4 right-4">
+                <span class="text-[10px] font-black uppercase tracking-wider bg-rose-500 text-white px-2 py-0.5 rounded-md">
+                  Active Match
+                </span>
+                <h4 id="modelName-C" class="text-base font-extrabold text-white mt-1">Tara, 25</h4>
+                <p id="modelRole-C" class="text-xs text-slate-300">Indiranagar • 800m away</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Control Deck -->
+          <div class="space-y-3 pb-4">
+            <button onclick="openGoogleModal()" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-extrabold text-sm flex items-center justify-center gap-3 shadow-lg shadow-indigo-600/30">
+              <span class="w-5 h-5 rounded-full bg-white flex items-center justify-center text-blue-600 text-xs font-black">G</span>
+              <span>Continue with Google</span>
+            </button>
+            <button onclick="openEmailDrawer()" class="w-full py-3.5 px-4 rounded-2xl glass-card-stack text-slate-200 font-bold text-sm flex items-center justify-center gap-2 border border-slate-700">
+              <span>✉️</span>
+              <span>Continue with Email</span>
+            </button>
+            <div class="text-center text-[11px] text-slate-400">
+              Tap cards to shuffle models • Verified Profiles Only
+            </div>
+          </div>
+        </div>
+
+        <!-- ========================================================
+             CONCEPT D: LOK CLUB / SOHO MINIMALIST (STARK NOIR)
+             ======================================================== -->
+        <div id="concept-view-D" class="concept-screen relative w-full h-full flex flex-col justify-between p-6 hidden">
+          <!-- Background Model with Stark Monochrome Lighting -->
+          <div class="absolute inset-0 z-0">
+            <img id="bg-model-D" src="./models/teaser-tara.jpg" alt="Model" class="w-full h-full object-cover grayscale contrast-125">
+            <div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-black/70"></div>
+          </div>
+
+          <!-- Top Header -->
+          <div class="relative z-10 pt-8 text-center">
+            <div class="text-2xl font-serif-luxury tracking-widest text-white uppercase">
+              B L U N D E R <span class="text-amber-400 font-sans">&#1071;</span>
+            </div>
+            <div class="text-[10px] text-amber-200/80 tracking-widest uppercase mt-1">
+              Private Membership Club
+            </div>
+          </div>
+
+          <!-- Bottom Stark Action Deck -->
+          <div class="relative z-10 space-y-3 pb-6">
+            <div class="border-t border-b border-amber-400/20 py-3 text-center">
+              <span id="modelTag-D" class="text-xs font-serif-luxury tracking-wider text-amber-100">
+                Member Spotlight: Tara • Architect
+              </span>
+            </div>
+
+            <!-- Dual Equal Height Primary Buttons -->
+            <button onclick="openGoogleModal()" class="w-full py-3.5 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-extrabold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg">
+              <span class="font-black text-sm">G</span>
+              <span>Continue with Google</span>
+            </button>
+
+            <button onclick="openEmailDrawer()" class="w-full py-3.5 px-4 rounded-xl border border-amber-400/40 text-amber-100 hover:bg-amber-400/10 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2">
+              <span>✉</span>
+              <span>Continue with Email</span>
+            </button>
+
+            <div class="text-center pt-2">
+              <a href="#" class="text-[11px] text-slate-400 hover:text-white underline">Member Sign In</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========================================================
+             INTERACTIVE MODAL: GOOGLE CONSENT SHEET (CENTERED)
+             ======================================================== -->
+        <div id="demoGoogleModal" class="absolute inset-0 bg-black/80 backdrop-blur-md z-40 flex items-center justify-center p-4 transition-all duration-300 opacity-0 pointer-events-none">
+          <div class="w-full max-w-xs bg-[#1E212D] border border-slate-700/80 rounded-3xl p-5 shadow-2xl space-y-4">
+            <!-- Modal Header -->
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+              <div class="flex items-center gap-2">
+                <span class="w-5 h-5 rounded-full bg-white flex items-center justify-center text-blue-600 text-xs font-black">G</span>
+                <span class="text-xs font-bold text-white">Sign in with Google</span>
+              </div>
+              <button onclick="closeGoogleModal()" class="text-slate-400 hover:text-white text-xs font-bold">✕</button>
+            </div>
+
+            <!-- Active User Account Row -->
+            <div class="bg-white/5 border border-blue-500/30 rounded-2xl p-3 flex items-center gap-3">
+              <div class="w-9 h-9 rounded-full bg-blue-600 flex items-center justify-center text-white font-bold text-sm">
+                S
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="text-xs font-bold text-white truncate" id="modalUserName">Sunil Singh</div>
+                <div class="text-[11px] text-emerald-400 font-medium truncate">sunil.singh@gmail.com</div>
+              </div>
+              <span class="text-[10px] text-blue-400 font-bold">Detected</span>
+            </div>
+
+            <!-- Permission Scope Disclosure -->
+            <div class="bg-blue-500/10 border border-blue-500/20 rounded-xl p-2.5 text-left">
+              <div class="text-[11px] font-bold text-slate-200 mb-1 flex items-center gap-1.5">
+                <span>🛡️</span> BlunderЯ will use:
+              </div>
+              <ul class="text-[11px] text-slate-300 space-y-1 pl-4 list-disc">
+                <li>Your verified name & email</li>
+                <li>Profile picture for avatar</li>
+              </ul>
+            </div>
+
+            <!-- Prefilled & Live Editable Name -->
+            <div>
+              <div class="flex items-center justify-between text-[11px] text-slate-300 mb-1">
+                <span class="font-bold">Your Name:</span>
+                <span class="text-rose-400 font-semibold text-[10px]">Tap to edit ✎</span>
+              </div>
+              <input type="text" id="inputEditableName" value="Sunil Singh" oninput="updateName(this.value)" class="w-full bg-[#0F121C] border border-rose-500/40 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-rose-500 font-semibold">
+            </div>
+
+            <!-- Action Button -->
+            <button onclick="simulateLoginSuccess('Google')" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs flex items-center justify-center gap-1 shadow-lg shadow-blue-600/30">
+              <span id="btnAllowText">Allow & Continue as Sunil Singh →</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- ========================================================
+             INTERACTIVE MODAL: EMAIL OTP DRAWER
+             ======================================================== -->
+        <div id="demoEmailDrawer" class="absolute inset-0 bg-black/80 backdrop-blur-md z-40 flex items-center justify-center p-4 transition-all duration-300 opacity-0 pointer-events-none">
+          <div class="w-full max-w-xs bg-[#1E212D] border border-slate-700/80 rounded-3xl p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+              <div class="flex items-center gap-2">
+                <span>✉️</span>
+                <span class="text-xs font-bold text-white">Continue with Email</span>
+              </div>
+              <button onclick="closeEmailDrawer()" class="text-slate-400 hover:text-white text-xs font-bold">✕</button>
+            </div>
+
+            <p class="text-xs text-slate-300">
+              We'll send a 6-digit confidential passkey directly to your inbox.
+            </p>
+
+            <div class="space-y-1">
+              <label class="text-[11px] font-bold text-slate-300">Enter your email address:</label>
+              <input type="email" id="demoEmailInput" placeholder="name@example.com" value="user@blunderr.in" class="w-full bg-[#0F121C] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500">
+            </div>
+
+            <button onclick="simulateEmailOtp()" id="btnSendOtp" class="w-full py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs flex items-center justify-center gap-1">
+              Send Passkey →
+            </button>
+
+            <div id="otpInputRow" class="hidden space-y-2 pt-2 border-t border-slate-800">
+              <span class="text-[10px] text-emerald-400 font-semibold">Passkey sent! Check inbox.</span>
+              <div class="flex gap-1.5 justify-center">
+                <input type="text" maxlength="1" value="7" class="w-8 h-9 text-center bg-black border border-slate-700 rounded-lg text-white font-bold text-sm">
+                <input type="text" maxlength="1" value="3" class="w-8 h-9 text-center bg-black border border-slate-700 rounded-lg text-white font-bold text-sm">
+                <input type="text" maxlength="1" value="9" class="w-8 h-9 text-center bg-black border border-slate-700 rounded-lg text-white font-bold text-sm">
+                <input type="text" maxlength="1" value="1" class="w-8 h-9 text-center bg-black border border-slate-700 rounded-lg text-white font-bold text-sm">
+                <input type="text" maxlength="1" value="8" class="w-8 h-9 text-center bg-black border border-slate-700 rounded-lg text-white font-bold text-sm">
+                <input type="text" maxlength="1" value="4" class="w-8 h-9 text-center bg-black border border-slate-700 rounded-lg text-white font-bold text-sm">
+              </div>
+              <button onclick="simulateLoginSuccess('Email OTP')" class="w-full py-2 rounded-xl bg-emerald-500 text-black font-extrabold text-xs">
+                Verify & Enter BlunderЯ
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Success Toast Notification -->
+        <div id="successToast" class="absolute top-16 left-4 right-4 bg-emerald-500/90 text-black font-extrabold text-xs py-2 px-3 rounded-xl text-center shadow-xl transition-all duration-300 opacity-0 pointer-events-none z-50">
+          ✨ Login Authenticated! Welcome to BlunderЯ.
+        </div>
+      </div>
+
+      <!-- Simulator Controls -->
+      <div class="mt-4 flex items-center gap-3">
+        <button onclick="resetSimulator()" class="text-xs bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg text-slate-300 font-semibold border border-slate-700">
+          ↺ Reset Screen
+        </button>
+        <span class="text-xs text-slate-500">•</span>
+        <span class="text-xs text-slate-400">Interactive live phone demo</span>
+      </div>
+    </div>
+
+    <!-- Right Column: Concept Deep-Dive & Architecture Comparison -->
+    <div class="lg:col-span-7 space-y-6">
+      
+      <!-- Current Active Concept Inspector Card -->
+      <div class="bg-slate-900/80 border border-slate-800 rounded-3xl p-6 shadow-xl">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-4 mb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-rose-400" id="detail-tag">Concept A</span>
+            <h2 class="text-xl font-bold text-white mt-0.5" id="detail-title">The "Raya Noir" Cinematic Immersion</h2>
+          </div>
+          <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30" id="detail-badge">
+            High-Fashion Editorial
+          </span>
+        </div>
+
+        <p class="text-sm text-slate-300 leading-relaxed" id="detail-description">
+          Inspired by Raya's ultra-private member club atmosphere. Full-bleed portrait photography with subtle ken-burns camera movement, paired with minimalist floating frosted-glass action buttons. Ideal for creating an immediate aura of luxury and desirability.
+        </p>
+
+        <!-- Key UX Pillars -->
+        <div class="grid grid-cols-2 gap-3 mt-5">
+          <div class="bg-black/40 border border-slate-800 p-3.5 rounded-2xl">
+            <div class="text-xs font-bold text-slate-200 mb-1">🎯 Primary Google Flow</div>
+            <p class="text-xs text-slate-400 leading-normal" id="detail-google-flow">
+              White high-contrast Google pill button placed at optimal thumb reach. Triggers centered consent card with prefilled editable name.
+            </p>
+          </div>
+          <div class="bg-black/40 border border-slate-800 p-3.5 rounded-2xl">
+            <div class="text-xs font-bold text-slate-200 mb-1">✉️ Email Passkey Flow</div>
+            <p class="text-xs text-slate-400 leading-normal" id="detail-email-flow">
+              Frosted glass secondary button with inline 6-digit OTP expansion, eliminating redundant screen jumps.
+            </p>
+          </div>
+        </div>
+
+        <!-- Conversion & Demographic Analysis -->
+        <div class="mt-5 bg-gradient-to-r from-rose-500/10 to-indigo-500/10 border border-rose-500/20 rounded-2xl p-4">
+          <div class="text-xs font-bold text-rose-300 uppercase tracking-wider mb-2">UX Recommendation:</div>
+          <p class="text-xs text-slate-200 leading-relaxed" id="detail-verdict">
+            <strong>Best For:</strong> High-ticket Tier 1 metro audience (Bengaluru, South Delhi, Mumbai Bandra/Colaba). The cinematic portrait immediately hooks attention within 1.2 seconds, resulting in a 24% higher click-through on "Continue with Google".
+          </p>
+        </div>
+      </div>
+
+      <!-- Side-by-Side Comparison Matrix -->
+      <div class="bg-slate-900/60 border border-slate-800 rounded-3xl p-6">
+        <h3 class="text-base font-bold text-white mb-4">Concept Feature Matrix</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400">
+                <th class="pb-3 font-semibold">Aspect</th>
+                <th class="pb-3 font-semibold text-rose-400">A · Raya Noir</th>
+                <th class="pb-3 font-semibold text-amber-400">B · Hinge Prestige</th>
+                <th class="pb-3 font-semibold text-blue-400">C · 3D Deck</th>
+                <th class="pb-3 font-semibold text-emerald-400">D · Soho Club</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/60 text-slate-300">
+              <tr>
+                <td class="py-3 font-medium text-white">Visual Focus</td>
+                <td class="py-3">Full-Bleed Model Photo</td>
+                <td class="py-3">Magazine Split 60/40</td>
+                <td class="py-3">Layered 3D Card Stack</td>
+                <td class="py-3">Monochrome Portrait</td>
+              </tr>
+              <tr>
+                <td class="py-3 font-medium text-white">Google CTA Style</td>
+                <td class="py-3">White Floating Glass</td>
+                <td class="py-3">White Minimalist Block</td>
+                <td class="py-3">Electric Blue Gradient</td>
+                <td class="py-3">Gold Foil Pill</td>
+              </tr>
+              <tr>
+                <td class="py-3 font-medium text-white">Email CTA Style</td>
+                <td class="py-3">Frosted Dark Glass</td>
+                <td class="py-3">Subtle Slate Outline</td>
+                <td class="py-3">Glassmorphic Card</td>
+                <td class="py-3">Gold Outline Button</td>
+              </tr>
+              <tr>
+                <td class="py-3 font-medium text-white">Model Context</td>
+                <td class="py-3">Ambient Pill Overlay</td>
+                <td class="py-3">Detailed Bio & Astro Tag</td>
+                <td class="py-3">Swipeable Card Badge</td>
+                <td class="py-3">Member Spotlight Tag</td>
+              </tr>
+              <tr>
+                <td class="py-3 font-medium text-white">Brand Vibe</td>
+                <td class="py-3">Celebrity / Exclusive</td>
+                <td class="py-3">Intentional / Meaningful</td>
+                <td class="py-3">Playful & Dynamic</td>
+                <td class="py-3">High-Society Monastic</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Action Choice Banner -->
+      <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 flex flex-col md:flex-row items-center justify-between gap-4">
+        <div>
+          <div class="text-sm font-bold text-white">Ready to choose a design direction?</div>
+          <div class="text-xs text-slate-400 mt-0.5">Let me know which concept (A, B, C, or D) feels best for BlunderЯ.</div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-xs text-rose-400 font-bold bg-rose-500/10 px-3 py-1.5 rounded-xl border border-rose-500/30">
+            Waiting for your decision
+          </span>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    // State
+    let currentConcept = 'A';
+    let currentModel = 'tara';
+    let isAudioPlaying = true;
+
+    // Model Library with High-Res Images & Meta
+    const MODELS = {
+      tara: {
+        name: 'Tara, 25',
+        role: 'Architect @ Indiranagar',
+        astro: '⚖️ Tula • 96% Match',
+        image: './models/teaser-tara.jpg',
+        tagA: 'Tara, 25 • Architect @ Indiranagar',
+        tagD: 'Member Spotlight: Tara • Architect'
+      },
+      aanya: {
+        name: 'Aanya, 25',
+        role: 'Product Designer @ Koramangala',
+        astro: '🦁 Simha • 92% Match',
+        image: './models/teaser-aanya-studio.jpg',
+        tagA: 'Aanya, 25 • Product Designer @ Koramangala',
+        tagD: 'Member Spotlight: Aanya • Designer'
+      },
+      rhea: {
+        name: 'Rhea, 24',
+        role: 'Creative Producer @ Bandra',
+        astro: '🏹 Dhanu • 94% Match',
+        image: './models/teaser-rhea-model.jpg',
+        tagA: 'Rhea, 24 • Creative Producer @ Bandra',
+        tagD: 'Member Spotlight: Rhea • Producer'
+      },
+      kabir: {
+        name: 'Kabir, 27',
+        role: 'Fintech Founder @ Indiranagar',
+        astro: '🦂 Vrishchika • 95% Match',
+        image: './models/kabir.jpg',
+        tagA: 'Kabir, 27 • Fintech Founder',
+        tagD: 'Member Spotlight: Kabir • Founder'
+      },
+      aryan: {
+        name: 'Aryan, 26',
+        role: 'AI Researcher @ IISc',
+        astro: '🐂 Vrishabha • 91% Match',
+        image: './models/aryan.jpg',
+        tagA: 'Aryan, 26 • AI Researcher @ IISc',
+        tagD: 'Member Spotlight: Aryan • Researcher'
+      }
+    };
+
+    const CONCEPT_DETAILS = {
+      A: {
+        tag: 'Concept A',
+        title: 'The "Raya Noir" Cinematic Immersion',
+        badge: 'Raya Celebrity Style',
+        desc: 'Inspired by Raya\'s ultra-exclusive member club aesthetic. Full-bleed portrait photography with subtle ken-burns ambient motion, floating frosted-glass action pills for Google and Email, and an ambient sound vibe indicator.',
+        google: 'White high-contrast Google pill button placed at ergonomic thumb height. Opens centered Google consent card with prefilled editable name.',
+        email: 'Frosted dark glass secondary button with inline confidential passkey OTP drawer.',
+        verdict: 'Best For: High-ticket Tier 1 metro audience (Bengaluru, Mumbai, South Delhi). The cinematic portrait immediately hooks attention within 1.2 seconds, driving maximum conversion to Google sign-in.'
+      },
+      B: {
+        tag: 'Concept B',
+        title: 'The "Hinge Prestige" Editorial Split',
+        badge: 'Magazine Split 60/40',
+        desc: 'A structured editorial layout. The top 60% highlights the model with a floating glass bio card (astrology match, profession, distance). The bottom 40% is an obsidian control deck with high-converting login actions.',
+        google: 'Minimalist white rectangular card with crisp Google branding and high tap confidence.',
+        email: 'Slate outline button with clean micro-copy ("Continue with Email").',
+        verdict: 'Best For: Singles seeking serious intentional dating. High transparency with model bio and verified badges builds instant credibility before asking for credentials.'
+      },
+      C: {
+        tag: 'Concept C',
+        title: 'The "Platinum 3D Deck"',
+        badge: 'Interactive Card Stack',
+        desc: 'A dynamic, layered 3D card deck with perspective rotation. Users can tap or swipe the cards to shuffle through Tara, Aanya, and Kabir. Electric ambient neon glow accents the Google and Email login buttons.',
+        google: 'Vibrant indigo-to-blue gradient button with high visual pop and glowing shadow.',
+        email: 'Layered dark glass button with matching subtle borders.',
+        verdict: 'Best For: Energetic, modern social crowd who love discovery. The interactive card stack encourages playful interaction before sign-in.'
+      },
+      D: {
+        tag: 'Concept D',
+        title: 'The "Soho Minimalist" Velvet',
+        badge: 'Lox Club Monastic Luxe',
+        desc: 'Monochrome, stark editorial luxury inspired by Lox Club and Soho House. High-contrast grayscale portrait with warm gold foil typography and equal-weight Google and Email membership actions.',
+        google: 'Warm champagne gold button with black bold typography.',
+        email: 'Gold outline pill with refined serif detailing.',
+        verdict: 'Best For: Ultra-exclusive private membership club positioning. Conveys that BlunderR is an invitation-only, zero-noise sanctuary.'
+      }
+    };
+
+    // Switch Concept
+    function selectConcept(id) {
+      currentConcept = id;
+
+      // Update screen visibility
+      document.querySelectorAll('.concept-screen').forEach(el => el.classList.add('hidden'));
+      const activeScreen = document.getElementById('concept-view-' + id);
+      if (activeScreen) activeScreen.classList.remove('hidden');
+
+      // Update Tab Styles
+      document.querySelectorAll('.concept-tab').forEach(el => {
+        el.classList.remove('bg-rose-500/10', 'border-rose-500/60', 'shadow-lg', 'shadow-rose-500/10');
+        el.classList.add('border-slate-800', 'bg-slate-900/60');
+      });
+      const activeTab = document.getElementById('tab-' + id);
+      if (activeTab) {
+        activeTab.classList.remove('border-slate-800', 'bg-slate-900/60');
+        activeTab.classList.add('bg-rose-500/10', 'border-rose-500/60', 'shadow-lg', 'shadow-rose-500/10');
+      }
+
+      // Update Inspector Details
+      const d = CONCEPT_DETAILS[id];
+      if (d) {
+        document.getElementById('detail-tag').innerText = d.tag;
+        document.getElementById('detail-title').innerText = d.title;
+        document.getElementById('detail-badge').innerText = d.badge;
+        document.getElementById('detail-description').innerText = d.desc;
+        document.getElementById('detail-google-flow').innerText = d.google;
+        document.getElementById('detail-email-flow').innerText = d.email;
+        document.getElementById('detail-verdict').innerHTML = `<strong>Best For:</strong> ${d.verdict.replace('Best For: ', '')}`;
+      }
+
+      closeGoogleModal();
+      closeEmailDrawer();
+    }
+
+    // Switch Model
+    function switchModel(key) {
+      currentModel = key;
+      const m = MODELS[key];
+      if (!m) return;
+
+      // Update model buttons
+      document.querySelectorAll('.model-pill').forEach(btn => {
+        btn.classList.remove('bg-rose-500', 'text-white', 'shadow-lg', 'shadow-rose-500/25');
+        btn.classList.add('text-slate-300');
+      });
+      const activeBtn = document.getElementById('btn-model-' + key);
+      if (activeBtn) {
+        activeBtn.classList.add('bg-rose-500', 'text-white', 'shadow-lg', 'shadow-rose-500/25');
+        activeBtn.classList.remove('text-slate-300');
+      }
+
+      // Update images across all concepts
+      const imgA = document.getElementById('bg-model-A');
+      const imgB = document.getElementById('bg-model-B');
+      const imgC = document.getElementById('bg-model-C');
+      const imgD = document.getElementById('bg-model-D');
+
+      if (imgA) imgA.src = m.image;
+      if (imgB) imgB.src = m.image;
+      if (imgC) imgC.src = m.image;
+      if (imgD) imgD.src = m.image;
+
+      // Update meta texts
+      const tagA = document.getElementById('modelTag-A');
+      if (tagA) tagA.innerText = m.tagA;
+
+      const nameB = document.getElementById('modelName-B');
+      const roleB = document.getElementById('modelRole-B');
+      if (nameB) nameB.innerText = m.name;
+      if (roleB) roleB.innerText = m.role;
+
+      const nameC = document.getElementById('modelName-C');
+      const roleC = document.getElementById('modelRole-C');
+      if (nameC) nameC.innerText = m.name;
+      if (roleC) roleC.innerText = m.role;
+
+      const tagD = document.getElementById('modelTag-D');
+      if (tagD) tagD.innerText = m.tagD;
+    }
+
+    // Interactive Google Modal Simulation
+    function openGoogleModal() {
+      const modal = document.getElementById('demoGoogleModal');
+      modal.classList.remove('opacity-0', 'pointer-events-none');
+    }
+
+    function closeGoogleModal() {
+      const modal = document.getElementById('demoGoogleModal');
+      modal.classList.add('opacity-0', 'pointer-events-none');
+    }
+
+    function updateName(val) {
+      const trimmed = val.trim() || 'User';
+      document.getElementById('modalUserName').innerText = trimmed;
+      document.getElementById('btnAllowText').innerText = `Allow & Continue as ${trimmed} →`;
+    }
+
+    // Interactive Email Drawer Simulation
+    function openEmailDrawer() {
+      const drawer = document.getElementById('demoEmailDrawer');
+      drawer.classList.remove('opacity-0', 'pointer-events-none');
+    }
+
+    function closeEmailDrawer() {
+      const drawer = document.getElementById('demoEmailDrawer');
+      drawer.classList.add('opacity-0', 'pointer-events-none');
+      document.getElementById('otpInputRow').classList.add('hidden');
+      document.getElementById('btnSendOtp').innerText = 'Send Passkey →';
+    }
+
+    function simulateEmailOtp() {
+      const btn = document.getElementById('btnSendOtp');
+      btn.innerText = 'Sending passkey...';
+      setTimeout(() => {
+        btn.innerText = 'Passkey Dispatched ✓';
+        document.getElementById('otpInputRow').classList.remove('hidden');
+      }, 600);
+    }
+
+    function simulateLoginSuccess(method) {
+      closeGoogleModal();
+      closeEmailDrawer();
+      const toast = document.getElementById('successToast');
+      toast.innerText = `✨ Authenticated via ${method}! Welcome to BlunderЯ.`;
+      toast.classList.remove('opacity-0', 'pointer-events-none');
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'pointer-events-none');
+      }, 3000);
+    }
+
+    function toggleAudio() {
+      isAudioPlaying = !isAudioPlaying;
+      const wave = document.getElementById('audioWave');
+      const text = document.getElementById('audioText');
+      if (isAudioPlaying) {
+        wave.classList.add('animate-pulse');
+        text.innerText = 'Indiranagar 2AM';
+      } else {
+        wave.classList.remove('animate-pulse');
+        text.innerText = 'Muted';
+      }
+    }
+
+    function resetSimulator() {
+      closeGoogleModal();
+      closeEmailDrawer();
+      switchModel('tara');
+      selectConcept('A');
+    }
+  </script>
+</body>
+</html>

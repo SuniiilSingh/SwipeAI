@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact Us &amp; Grievance Redressal Desk | BlunderR Dating</title>
+  <meta name="description" content="Contact the official BlunderR Support and Statutory Grievance Redressal Desk. Fast 24-hour review SLA under Rule 3(2) of the Information Technology Rules 2021.">
+  <link rel="canonical" href="https://blunderr.in/contact">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+  <link rel="icon" href="/favicon.ico" sizes="48x48 32x32 16x16">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #05060A;
+      --card: rgba(13, 16, 29, 0.75);
+      --card-border: rgba(255, 255, 255, 0.09);
+      --card-hover: rgba(255, 255, 255, 0.16);
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --dim: #64748B;
+      --brand: #FF385C;
+      --brand-glow: rgba(255, 56, 92, 0.35);
+      --emerald: #10B981;
+      --emerald-glow: rgba(16, 185, 129, 0.25);
+      --cyan: #38BDF8;
+      --cyan-glow: rgba(56, 189, 248, 0.2);
+      --amber: #F59E0B;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 50% 0%, #151028 0%, #07080F 50%, #030407 100%);
+      background-attachment: fixed;
+      color: var(--text);
+      line-height: 1.7;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 32px 16px 60px;
+    }
+
+    /* Header Nav */
+    .nav-bar {
+      width: 100%;
+      max-width: 860px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px;
+      margin-bottom: 30px;
+      background: rgba(11, 14, 25, 0.7);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    }
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+    }
+    .logo-monogram {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: #0B0E1B;
+      border: 1.5px solid rgba(255, 255, 255, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 900;
+      box-shadow: 0 6px 20px var(--brand-glow);
+    }
+    .monogram-b { color: #FFF; }
+    .monogram-r { color: var(--brand); display: inline-block; transform: scaleX(-1); }
+    .brand-wordmark {
+      font-size: 1.25rem;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      color: #FFF;
+    }
+    .brand-wordmark .accent-r {
+      color: var(--brand);
+      display: inline-block;
+      transform: scaleX(-1);
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .nav-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 10px;
+      transition: all 0.2s;
+    }
+    .nav-link:hover {
+      color: #FFF;
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .btn-app {
+      background: linear-gradient(135deg, var(--brand), #D91B48);
+      color: #FFF;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 800;
+      padding: 8px 16px;
+      border-radius: 12px;
+      box-shadow: 0 4px 16px var(--brand-glow);
+      transition: all 0.2s;
+    }
+    .btn-app:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(255, 56, 92, 0.5);
+    }
+
+    /* Main Container */
+    .container {
+      width: 100%;
+      max-width: 860px;
+      background: var(--card);
+      backdrop-filter: blur(25px);
+      -webkit-backdrop-filter: blur(25px);
+      border: 1px solid var(--card-border);
+      border-radius: 28px;
+      padding: 46px 40px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7);
+    }
+
+    /* Header Section */
+    .header-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 56, 92, 0.12);
+      border: 1px solid rgba(255, 56, 92, 0.35);
+      color: var(--brand);
+      padding: 6px 16px;
+      border-radius: 30px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+    h1 {
+      font-size: 2.35rem;
+      font-weight: 900;
+      letter-spacing: -0.8px;
+      color: #FFF;
+      margin-bottom: 12px;
+      line-height: 1.25;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 1.05rem;
+      margin-bottom: 36px;
+      max-width: 680px;
+    }
+
+    /* Cards Grid */
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 18px;
+      margin-bottom: 36px;
+    }
+    .card-item {
+      background: rgba(18, 22, 38, 0.65);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 26px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .card-item:hover {
+      transform: translateY(-3px);
+      border-color: var(--card-hover);
+      background: rgba(22, 28, 48, 0.85);
+      box-shadow: 0 16px 36px rgba(0,0,0,0.4);
+    }
+    .card-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      margin-bottom: 16px;
+    }
+    .card-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: #FFF;
+      margin-bottom: 8px;
+    }
+    .card-desc {
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-bottom: 16px;
+    }
+    .card-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--brand);
+      text-decoration: none;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.92rem;
+      font-weight: 700;
+      word-break: break-all;
+      transition: color 0.2s;
+    }
+    .card-link:hover {
+      color: #FF6685;
+      text-decoration: underline;
+    }
+
+    /* Statutory Grievance Highlight Box */
+    .statutory-box {
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.08) 0%, rgba(13, 16, 29, 0.8) 100%);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      border-radius: 22px;
+      padding: 30px 28px;
+      margin-bottom: 36px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+    .statutory-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .statutory-badge-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(16, 185, 129, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+    }
+    .statutory-title {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: #6EE7B7;
+    }
+    .statutory-text {
+      color: #CBD5E1;
+      font-size: 0.94rem;
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+    .detail-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(7, 9, 18, 0.6);
+    }
+    .detail-table tr:not(:last-child) td {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .detail-table td {
+      padding: 14px 18px;
+      font-size: 0.92rem;
+    }
+    .detail-table td:first-child {
+      color: var(--muted);
+      width: 36%;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .detail-table td:last-child {
+      color: #FFF;
+      font-weight: 700;
+    }
+
+    /* Action CTA Box */
+    .cta-box {
+      text-align: center;
+      padding: 34px 20px;
+      background: rgba(18, 22, 38, 0.5);
+      border: 1px dashed rgba(255, 255, 255, 0.15);
+      border-radius: 20px;
+      margin-bottom: 30px;
+    }
+    .cta-box h3 {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #FFF;
+      margin-bottom: 8px;
+    }
+    .cta-box p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 20px;
+    }
+    .btn-mail {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(135deg, var(--brand), #D91B48);
+      color: #FFF;
+      text-decoration: none;
+      padding: 14px 30px;
+      border-radius: 30px;
+      font-weight: 800;
+      font-size: 1rem;
+      box-shadow: 0 10px 30px var(--brand-glow);
+      transition: all 0.2s;
+    }
+    .btn-mail:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 36px rgba(255, 56, 92, 0.55);
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: 36px;
+      padding-top: 26px;
+      border-top: 1px solid var(--card-border);
+      color: var(--muted);
+      font-size: 0.88rem;
+      text-align: center;
+      line-height: 1.8;
+    }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 14px;
+    }
+    .footer-links a {
+      color: var(--dim);
+      text-decoration: none;
+      font-weight: 600;
+      transition: color 0.2s;
+    }
+    .footer-links a:hover {
+      color: var(--brand);
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: 30px 20px;
+      }
+      h1 {
+        font-size: 1.85rem;
+      }
+      .detail-table td {
+        padding: 12px 14px;
+        font-size: 0.86rem;
+      }
+      .detail-table td:first-child {
+        width: 42%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <nav class="nav-bar">
+    <a href="/" class="brand-logo">
+      <div class="logo-monogram">
+        <span class="monogram-b">B</span><span class="monogram-r">R</span>
+      </div>
+      <div class="brand-wordmark">BLUNDER<span class="accent-r">R</span></div>
+    </a>
+    <div class="nav-actions">
+      <a href="/" class="nav-link">← Back to Home</a>
+      <a href="/webview/" class="btn-app">⚡ Open Web App</a>
+    </div>
+  </nav>
+
+  <!-- Main Container -->
+  <main class="container">
+    <div class="header-badge">
+      <span>⚖️</span> Official Support & Legal Desk
+    </div>
+    <h1>Contact & Grievance Redressal</h1>
+    <p class="subtitle">Have a question, feedback, partnership inquiry, or need assistance? Reach out to the dedicated BlunderR team directly.</p>
+
+    <!-- Cards Grid -->
+    <div class="grid-cards">
+      <div class="card-item">
+        <div>
+          <div class="card-icon">✉️</div>
+          <div class="card-title">General Support</div>
+          <div class="card-desc">For user accounts, profile verification, VIP passes, bug reports, and billing inquiries.</div>
+        </div>
+        <a href="mailto:support@blunderr.in" class="card-link">support@blunderr.in ➔</a>
+      </div>
+
+      <div class="card-item">
+        <div>
+          <div class="card-icon">🛡️</div>
+          <div class="card-title">Trust & Safety Desk</div>
+          <div class="card-desc">For reporting suspicious activity, impersonation, harassment, or safety-critical concerns.</div>
+        </div>
+        <a href="mailto:support@blunderr.in?subject=Safety%20Report" class="card-link">support@blunderr.in ➔</a>
+      </div>
+
+      <div class="card-item">
+        <div>
+          <div class="card-icon">📍</div>
+          <div class="card-title">Operating Location</div>
+          <div class="card-desc">Primary administrative & operating jurisdiction for all operations and regulatory correspondence.</div>
+        </div>
+        <span style="color:#FFF; font-weight:800; font-size:0.96rem;">New Delhi, India</span>
+      </div>
+    </div>
+
+    <!-- Statutory Grievance Redressal (IT Rules 2021) -->
+    <div class="statutory-box">
+      <div class="statutory-header">
+        <div class="statutory-badge-icon">⚖️</div>
+        <div class="statutory-title">Statutory Grievance Officer Details (IT Rules 2021)</div>
+      </div>
+      <div class="statutory-text">
+        In compliance with Rule 3(2) of the Information Technology (Intermediary Guidelines and Digital Media Ethics Code) Rules, 2021, and the Consumer Protection Rules, users can submit any complaints or grievances directly to the designated Grievance Officer:
+      </div>
+      <table class="detail-table">
+        <tr>
+          <td>Designation</td>
+          <td>Grievance & Compliance Officer</td>
+        </tr>
+        <tr>
+          <td>Official Email</td>
+          <td><a href="mailto:support@blunderr.in?subject=Grievance%20Redressal" style="color:var(--brand); text-decoration:none; font-family:'JetBrains Mono',monospace;">support@blunderr.in</a></td>
+        </tr>
+        <tr>
+          <td>Entity Name</td>
+          <td>Bharat Generic Enterprises</td>
+        </tr>
+        <tr>
+          <td>GSTIN</td>
+          <td><span style="font-family:'JetBrains Mono',monospace; color:#E2E8F0;">23CUMPP9905P2ZP</span></td>
+        </tr>
+        <tr>
+          <td>Jurisdiction & Location</td>
+          <td>New Delhi, India</td>
+        </tr>
+        <tr>
+          <td>Acknowledgment SLA</td>
+          <td><span style="color:#6EE7B7;">Within 24 Hours of Receipt</span></td>
+        </tr>
+        <tr>
+          <td>Resolution SLA</td>
+          <td><span style="color:#6EE7B7;">Within 15 Days as mandated by law</span></td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- Direct Email CTA Box -->
+    <div class="cta-box">
+      <h3>Need Help Right Away?</h3>
+      <p>Our safety and support agents are active 24/7. Tap below to send us a message.</p>
+      <a href="mailto:support@blunderr.in" class="btn-mail">
+        <span>✉️ Email support@blunderr.in</span> ➔
+      </a>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div>&copy; 2026 Bharat Generic Enterprises. Brand: <strong>BlunderR</strong>. All rights reserved.</div>
+      <div>Operating Jurisdiction: <strong>New Delhi, India</strong></div>
+      <div class="footer-links">
+        <a href="/">Home</a>
+        <a href="/safety">Trust & Safety</a>
+        <a href="/child-safety">Child Safety</a>
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/terms">Terms of Service</a>
+        <a href="/delete-account">Delete Account</a>
+      </div>
+    </footer>
+  </main>
+
+</body>
+</html>

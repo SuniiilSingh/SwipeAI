@@ -3,135 +3,618 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Privacy Policy — Blunderr Dating</title>
+  <title>Privacy Policy &amp; DPDP Act Compliance | BlunderR Dating</title>
+  <meta name="description" content="Read the official BlunderR Privacy Policy. Learn how we safeguard member data, enforce biometric minimization, and comply with India's DPDP Act 2023.">
+  <link rel="canonical" href="https://blunderr.in/privacy">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+  <link rel="icon" href="/favicon.ico" sizes="48x48 32x32 16x16">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #08080e;
-      --card: #12121a;
-      --text: #e2e8f0;
-      --muted: #94a3b8;
-      --accent: #ff2b66;
-      --border: #1e293b;
+      --bg: #05060A;
+      --card: rgba(13, 16, 29, 0.75);
+      --card-border: rgba(255, 255, 255, 0.09);
+      --card-hover: rgba(255, 255, 255, 0.16);
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --dim: #64748B;
+      --brand: #FF385C;
+      --brand-glow: rgba(255, 56, 92, 0.35);
+      --emerald: #10B981;
+      --emerald-glow: rgba(16, 185, 129, 0.25);
+      --cyan: #38BDF8;
+      --cyan-glow: rgba(56, 189, 248, 0.2);
+      --amber: #F59E0B;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    html {
+      scroll-behavior: smooth;
     }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background-color: var(--bg);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 50% 0%, #151028 0%, #07080F 50%, #030407 100%);
+      background-attachment: fixed;
       color: var(--text);
       line-height: 1.7;
-      margin: 0;
-      padding: 40px 20px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 32px 16px 60px;
     }
-    .container {
-      max-width: 840px;
-      margin: 0 auto;
-      background: var(--card);
-      padding: 40px;
-      border-radius: 16px;
-      border: 1px solid var(--border);
-    }
-    h1 {
-      color: #fff;
-      font-size: 2.2rem;
-      margin-bottom: 8px;
-    }
-    .badge {
-      display: inline-block;
-      background: rgba(255, 43, 102, 0.15);
-      color: var(--accent);
-      padding: 4px 12px;
+
+    /* Header Nav */
+    .nav-bar {
+      width: 100%;
+      max-width: 900px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px;
+      margin-bottom: 30px;
+      background: rgba(11, 14, 25, 0.7);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--card-border);
       border-radius: 20px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      margin-bottom: 24px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
     }
-    h2 {
-      color: #f8fafc;
-      font-size: 1.3rem;
-      margin-top: 32px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 8px;
-    }
-    p, li {
-      color: var(--muted);
-      font-size: 0.98rem;
-    }
-    ul {
-      padding-left: 20px;
-    }
-    a {
-      color: var(--accent);
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
       text-decoration: none;
     }
-    a:hover {
-      text-decoration: underline;
+    .logo-monogram {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: #0B0E1B;
+      border: 1.5px solid rgba(255, 255, 255, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 900;
+      box-shadow: 0 6px 20px var(--brand-glow);
     }
+    .monogram-b { color: #FFF; }
+    .monogram-r { color: var(--brand); display: inline-block; transform: scaleX(-1); }
+    .brand-wordmark {
+      font-size: 1.25rem;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      color: #FFF;
+    }
+    .brand-wordmark .accent-r {
+      color: var(--brand);
+      display: inline-block;
+      transform: scaleX(-1);
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .nav-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 10px;
+      transition: all 0.2s;
+    }
+    .nav-link:hover {
+      color: #FFF;
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .btn-app {
+      background: linear-gradient(135deg, var(--brand), #D91B48);
+      color: #FFF;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 800;
+      padding: 8px 16px;
+      border-radius: 12px;
+      box-shadow: 0 4px 16px var(--brand-glow);
+      transition: all 0.2s;
+    }
+    .btn-app:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(255, 56, 92, 0.5);
+    }
+
+    /* Container */
+    .container {
+      width: 100%;
+      max-width: 900px;
+      background: var(--card);
+      backdrop-filter: blur(25px);
+      -webkit-backdrop-filter: blur(25px);
+      border: 1px solid var(--card-border);
+      border-radius: 28px;
+      padding: 46px 42px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7);
+    }
+
+    /* Header */
+    .header-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6EE7B7;
+      padding: 6px 16px;
+      border-radius: 30px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+    h1 {
+      font-size: 2.4rem;
+      font-weight: 900;
+      letter-spacing: -0.8px;
+      color: #FFF;
+      margin-bottom: 12px;
+      line-height: 1.25;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 1.05rem;
+      margin-bottom: 24px;
+      line-height: 1.6;
+    }
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding: 12px 18px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 14px;
+      margin-bottom: 34px;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+    .meta-bar strong {
+      color: #FFF;
+    }
+
+    /* Jump Pills */
+    .jump-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 38px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--card-border);
+    }
+    .pill {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #CBD5E1;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    .pill:hover {
+      background: rgba(255, 56, 92, 0.15);
+      border-color: rgba(255, 56, 92, 0.4);
+      color: #FFF;
+    }
+
+    /* Section Styles */
+    .section-card {
+      margin-bottom: 34px;
+      padding-bottom: 28px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .section-card:last-of-type {
+      border-bottom: none;
+      margin-bottom: 20px;
+      padding-bottom: 0;
+    }
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .section-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+    }
+    h2 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #FFF;
+      letter-spacing: -0.3px;
+    }
+    p {
+      color: #CBD5E1;
+      font-size: 0.98rem;
+      line-height: 1.7;
+      margin-bottom: 16px;
+    }
+    ul {
+      margin: 12px 0 20px 20px;
+      color: #CBD5E1;
+    }
+    li {
+      margin-bottom: 10px;
+      font-size: 0.96rem;
+      line-height: 1.6;
+    }
+    li strong {
+      color: #FFF;
+    }
+
+    /* Highlight & Notice Boxes */
+    .highlight-card {
+      background: rgba(56, 189, 248, 0.06);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 18px;
+      padding: 22px 24px;
+      margin: 18px 0;
+    }
+    .highlight-card.emerald {
+      background: rgba(16, 185, 129, 0.06);
+      border-color: rgba(16, 185, 129, 0.3);
+    }
+    .highlight-card.brand {
+      background: rgba(255, 56, 92, 0.06);
+      border-color: rgba(255, 56, 92, 0.3);
+    }
+    .highlight-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #FFF;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Grid for data processors */
+    .processor-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin: 18px 0;
+    }
+    .processor-item {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .processor-name {
+      font-weight: 800;
+      color: #FFF;
+      font-size: 0.95rem;
+      margin-bottom: 4px;
+    }
+    .processor-role {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    /* Action CTA Box */
+    .action-box {
+      text-align: center;
+      padding: 34px 24px;
+      background: rgba(18, 22, 38, 0.55);
+      border: 1px dashed rgba(255, 255, 255, 0.15);
+      border-radius: 22px;
+      margin-top: 36px;
+    }
+    .action-box h3 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #FFF;
+      margin-bottom: 8px;
+    }
+    .action-box p {
+      color: var(--muted);
+      font-size: 0.94rem;
+      margin-bottom: 22px;
+    }
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+    }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #FFF;
+      text-decoration: none;
+      padding: 12px 24px;
+      border-radius: 25px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      transition: all 0.2s;
+    }
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+    .btn-delete {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, var(--brand), #D91B48);
+      color: #FFF;
+      text-decoration: none;
+      padding: 12px 24px;
+      border-radius: 25px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      box-shadow: 0 8px 24px var(--brand-glow);
+      transition: all 0.2s;
+    }
+    .btn-delete:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 28px rgba(255, 56, 92, 0.5);
+    }
+
+    /* Footer */
     .footer {
       margin-top: 40px;
-      padding-top: 20px;
-      border-top: 1px solid var(--border);
-      font-size: 0.85rem;
-      text-align: center;
+      padding-top: 28px;
+      border-top: 1px solid var(--card-border);
       color: var(--muted);
+      font-size: 0.88rem;
+      text-align: center;
+      line-height: 1.8;
+    }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 14px;
+    }
+    .footer-links a {
+      color: var(--dim);
+      text-decoration: none;
+      font-weight: 600;
+      transition: color 0.2s;
+    }
+    .footer-links a:hover {
+      color: var(--brand);
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: 30px 20px;
+      }
+      h1 {
+        font-size: 1.85rem;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>Privacy Policy</h1>
-    <div class="badge">Last Updated: October 2026</div>
 
-    <p>Welcome to <strong>BlunderR</strong> ("Blunderr", "we", "us", or "our"). BlunderR is owned and operated by <strong>Bharat Generic Enterprises</strong>, with its principal operations in Madhya Pradesh, India (Grievance Officer Contact: privacy@blunderr.in). We respect your privacy and are committed to protecting your personal data in compliance with global data protection laws, including India’s Digital Personal Data Protection (DPDP) Act 2023, GDPR, and CCPA.</p>
-
-    <h2>1. Information We Collect</h2>
-    <p>To provide matching, verification, and chat services, we collect:</p>
-    <ul>
-      <li><strong>Account Information</strong>: Phone number, gender, date of birth, display name, and bio.</li>
-      <li><strong>Media & Profile Content</strong>: Profile photographs uploaded to your account.</li>
-      <li><strong>3D Biometric Liveness Verification</strong>: Camera images processed strictly for catfish/deepfake elimination. Biometric vector data is minimized and retained only for verification auditing.</li>
-      <li><strong>Location Data</strong>: Real-time GPS location (with explicit permission) to calculate relative match distances.</li>
-      <li><strong>Audio & Voice Data</strong>: Audio clips for encrypted Virtual Chai calls and voice notes.</li>
-      <li><strong>Technical Data</strong>: Device ID, IP address, OS version, and push notification tokens.</li>
-    </ul>
-
-    <h2>2. How We Use Your Information</h2>
-    <ul>
-      <li>To discover, rank, and present compatible dating matches.</li>
-      <li>To verify account authenticity and prevent spam, harassment, and catfish profiles.</li>
-      <li>To process optional VIP passes, super likes, and in-app coin transactions.</li>
-      <li>To comply with statutory legal obligations and respond to law enforcement requests.</li>
-    </ul>
-
-    <h2>3. Third-Party Data Processors</h2>
-    <p>We share minimal data only with trusted infrastructure providers:</p>
-    <ul>
-      <li><strong>Hetzner Cloud & AWS</strong>: Encrypted database and server hosting.</li>
-      <li><strong>Cloudflare R2</strong>: Secure encrypted media asset storage.</li>
-      <li><strong>Twilio</strong>: SMS and WhatsApp OTP dispatch.</li>
-      <li><strong>Apple / Google Play / Cashfree</strong>: Payment processing.</li>
-    </ul>
-
-    <h2>4. Data Retention & Account Deletion</h2>
-    <p>We retain your profile data as long as your account is active. You have the absolute right to delete your account at any time:</p>
-    <ul>
-      <li><strong>In-App Deletion</strong>: Go to <code>Profile Settings > Account > Delete Account</code> inside the mobile app.</li>
-      <li><strong>Web Deletion Request</strong>: Submit an instant deletion request at <a href="/delete-account">blunderr.in/delete-account</a>.</li>
-    </ul>
-    <p>Upon deletion, all profile photos, matches, chat messages, and location records are permanently purged within 30 days, except where law requires minimal audit log retention.</p>
-
-    <h2>5. Security</h2>
-    <p>All data in transit is encrypted using <strong>TLS 1.3 (HTTPS / WSS)</strong>. Sensitive data, payment logs, and chat messages are encrypted at rest using <strong>AES-256-GCM</strong> authenticated encryption.</p>
-
-    <h2>6. Grievance Officer & Contact</h2>
-    <p>Under applicable law, if you have privacy concerns, contact our Grievance Officer:</p>
-    <p>
-      <strong>Grievance Officer:</strong> Legal & Privacy Team<br>
-      <strong>Email:</strong> <a href="mailto:admin@blunderr.in">admin@blunderr.in</a><br>
-      <strong>Website:</strong> <a href="https://blunderr.in">https://blunderr.in</a>
-    </p>
-
-    <div class="footer">
-      &copy; 2026 Bharat Generic Enterprises. All rights reserved. | Brand: BlunderR | GSTIN: 23CUMPP9905P2ZP | <a href="/terms">Terms of Service</a> | <a href="/delete-account">Delete Account</a>
+  <!-- Top Navigation Bar -->
+  <nav class="nav-bar">
+    <a href="/" class="brand-logo">
+      <div class="logo-monogram">
+        <span class="monogram-b">B</span><span class="monogram-r">R</span>
+      </div>
+      <div class="brand-wordmark">BLUNDER<span class="accent-r">R</span></div>
+    </a>
+    <div class="nav-actions">
+      <a href="/" class="nav-link">← Back to Home</a>
+      <a href="/webview/" class="btn-app">⚡ Open Web App</a>
     </div>
-  </div>
+  </nav>
+
+  <!-- Main Container -->
+  <main class="container">
+    <div class="header-badge">
+      <span>🔒</span> India DPDP Act 2023 & Global Privacy Standards
+    </div>
+    <h1>Privacy Policy</h1>
+    <p class="subtitle">Your personal dignity, dating privacy, and biometric integrity are sacred to us. This policy details how BlunderR collects, safeguards, and minimizes your personal information.</p>
+
+    <div class="meta-bar">
+      <div><strong>Operated by:</strong> Bharat Generic Enterprises</div>
+      <div><strong>Brand:</strong> BlunderR (BLUNDERЯ)</div>
+      <div><strong>Effective Date:</strong> November 2026</div>
+      <div><strong>Grievance Desk:</strong> <a href="mailto:support@blunderr.in" style="color:var(--brand); text-decoration:none;">support@blunderr.in</a></div>
+    </div>
+
+    <!-- Quick Jump Navigation Pills -->
+    <div class="jump-pills">
+      <a href="#collect" class="pill">1. Data Collected</a>
+      <a href="#use" class="pill">2. Purpose of Use</a>
+      <a href="#biometrics" class="pill">3. 3D Biometrics</a>
+      <a href="#processors" class="pill">4. Third-Party Processors</a>
+      <a href="#retention" class="pill">5. Retention & Deletion</a>
+      <a href="#security" class="pill">6. Cryptographic Security</a>
+      <a href="#grievance" class="pill">7. Grievance Redressal</a>
+    </div>
+
+    <!-- Section 1 -->
+    <section id="collect" class="section-card">
+      <div class="section-header">
+        <div class="section-icon">📋</div>
+        <h2>1. Information We Collect</h2>
+      </div>
+      <p>To provide real-time anti-catfish dating, compatibility matching, and encrypted messaging, we collect only necessary data categories:</p>
+      <ul>
+        <li><strong>Account Credentials:</strong> Verified phone number, email address, age/date of birth (strictly 18+), gender, and display name.</li>
+        <li><strong>Profile Content:</strong> Photos uploaded to your public dating profile and bio statements.</li>
+        <li><strong>3D Biometric Liveness Verification:</strong> Camera anti-spoofing verification images processed strictly to confirm authentic human identity. Raw imagery is converted into non-reversible mathematical vectors.</li>
+        <li><strong>Precise Location Data:</strong> Real-time GPS coordinates collected strictly post-login with explicit permission to calculate neighborhood match proximity (e.g. "within 3 km").</li>
+        <li><strong>Audio & Voice Notes:</strong> Ephemeral audio recordings for encrypted 15-second Virtual Chai voice clips.</li>
+        <li><strong>Device Telemetry:</strong> Device manufacturer, OS version, client app build, and push notification tokens for delivery of date invitations.</li>
+      </ul>
+    </section>
+
+    <!-- Section 2 -->
+    <section id="use" class="section-card">
+      <div class="section-header">
+        <div class="section-icon">⚙️</div>
+        <h2>2. How We Use Your Information</h2>
+      </div>
+      <p>We process your data exclusively for lawful purposes aligned with our core dating service:</p>
+      <ul>
+        <li><strong>Curated Compatibility Matching:</strong> Presenting mutual swipe cards based on location proximity, lifestyle interests, and preferences.</li>
+        <li><strong>Catfish & Fraud Prevention:</strong> Continuously auditing accounts against impersonation, automated spam bots, and non-consensual media.</li>
+        <li><strong>72-Hour Meetup Countdown:</strong> Coordinating real-world date meetups at verified public Safe Date partner spots.</li>
+        <li><strong>Transaction Management:</strong> Delivering VIP passes, instant travel boosts, and in-app credit receipts.</li>
+        <li><strong>Statutory Compliance:</strong> Responding to lawful requests from Indian law enforcement and regulatory authorities.</li>
+      </ul>
+    </section>
+
+    <!-- Section 3 -->
+    <section id="biometrics" class="section-card">
+      <div class="section-header">
+        <div class="section-icon">🛡️</div>
+        <h2>3. 3D Biometric Verification & Minimization</h2>
+      </div>
+      <p>BlunderR is engineered around <strong>Zero-Catfish Architecture</strong>. To ensure safety, our verification process complies with the highest standards of data minimization:</p>
+      
+      <div class="highlight-card emerald">
+        <div class="highlight-title">
+          <span>✨</span> Strict Biometric Safeguards
+        </div>
+        <p style="margin-bottom:0; font-size:0.92rem; color:#CBD5E1;">
+          We never sell, lease, or commercially exploit facial biometric scans. Liveness scans are used strictly to verify that the person in the photos is the live person holding the device. Biometric templates are stored as encrypted mathematical embeddings and cannot be reverse-engineered into raw photos.
+        </p>
+      </div>
+    </section>
+
+    <!-- Section 4 -->
+    <section id="processors" class="section-card">
+      <div class="section-header">
+        <div class="section-icon">☁️</div>
+        <h2>4. Third-Party Infrastructure & Data Processors</h2>
+      </div>
+      <p>We share minimal data only with industry-standard, ISO-certified infrastructure providers under strict Data Processing Agreements (DPAs):</p>
+      
+      <div class="processor-grid">
+        <div class="processor-item">
+          <div class="processor-name">Hetzner & AWS Cloud</div>
+          <div class="processor-role">Encrypted server cluster & high-performance Redis database hosting.</div>
+        </div>
+        <div class="processor-item">
+          <div class="processor-name">Cloudflare R2</div>
+          <div class="processor-role">Edge-cached encrypted media storage with zero egress fee vulnerability.</div>
+        </div>
+        <div class="processor-item">
+          <div class="processor-name">Twilio & Meta</div>
+          <div class="processor-role">High-speed OTP dispatch via SMS and WhatsApp authentication.</div>
+        </div>
+        <div class="processor-item">
+          <div class="processor-name">Apple & Google Play</div>
+          <div class="processor-role">Secure native subscription and in-app billing transactions.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5 -->
+    <section id="retention" class="section-card">
+      <div class="section-header">
+        <div class="section-icon">🗑️</div>
+        <h2>5. Data Retention & Absolute Right to Deletion</h2>
+      </div>
+      <p>Under the Digital Personal Data Protection (DPDP) Act 2023, you retain absolute sovereignty over your digital footprint. You have the right to erase your account and all associated data at any time:</p>
+      <ul>
+        <li><strong>In-App Deletion:</strong> Open <code>Profile Settings > Account Security > Delete Account</code> for immediate self-serve deletion.</li>
+        <li><strong>Self-Service Web Portal:</strong> Submit an instant automated deletion request anytime at <a href="/delete-account" style="color:var(--brand); font-weight:700;">blunderr.in/delete-account</a>.</li>
+        <li><strong>Purge Timelines:</strong> Upon account deletion, all photos, chats, active matches, and location footprints are immediately unlinked from public view and permanently shredded from active databases within 30 days.</li>
+      </ul>
+    </section>
+
+    <!-- Section 6 -->
+    <section id="security" class="section-card">
+      <div class="section-header">
+        <div class="section-icon">🔐</div>
+        <h2>6. Cryptographic Security & Hardening</h2>
+      </div>
+      <p>We employ enterprise-grade security controls to protect your data from unauthorized access or exfiltration:</p>
+      <ul>
+        <li><strong>Encryption in Transit:</strong> All communications between your app and our APIs are enforced via <strong>TLS 1.3 / HTTPS / WSS</strong> with Perfect Forward Secrecy.</li>
+        <li><strong>Encryption at Rest:</strong> All database volumes, backups, and user credentials are encrypted with <strong>AES-256-GCM</strong>.</li>
+        <li><strong>Anti-Tamper Protections:</strong> Live backend rate-limiting, strict CORS policies, and automated intrusion monitors protect all API endpoints.</li>
+      </ul>
+    </section>
+
+    <!-- Section 7 -->
+    <section id="grievance" class="section-card">
+      <div class="section-header">
+        <div class="section-icon">⚖️</div>
+        <h2>7. Statutory Grievance Redressal & DPO</h2>
+      </div>
+      <p>In compliance with Rule 3(2) of the Information Technology (Intermediary Guidelines and Digital Media Ethics Code) Rules, 2021, and the DPDP Act 2023, you may contact our designated Grievance & Data Protection Officer:</p>
+      
+      <div class="highlight-card emerald">
+        <div class="highlight-title">
+          <span>🏛️</span> Official Grievance Officer Contact
+        </div>
+        <p style="font-size:0.92rem; margin-bottom:6px; color:#E2E8F0;">
+          <strong>Officer:</strong> Grievance & Compliance Desk<br>
+          <strong>Entity:</strong> Bharat Generic Enterprises (Brand: BlunderR)<br>
+          <strong>Email:</strong> <a href="mailto:support@blunderr.in?subject=Privacy%20Grievance" style="color:var(--brand); text-decoration:none; font-family:'JetBrains Mono',monospace;">support@blunderr.in</a><br>
+          <strong>SLA:</strong> Acknowledgment within 24 hours; resolution within 15 days.
+        </p>
+      </div>
+    </section>
+
+    <!-- Interactive Action Box -->
+    <div class="action-box">
+      <h3>Manage Your Privacy & Account</h3>
+      <p>You have full control over your profile. Need to request an export or delete your account?</p>
+      <div class="btn-group">
+        <a href="/contact" class="btn-secondary">✉️ Contact Privacy Team</a>
+        <a href="/delete-account" class="btn-delete">🗑️ Delete Account & Data</a>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div>&copy; 2026 Bharat Generic Enterprises. Brand: <strong>BlunderR</strong>. All rights reserved.</div>
+      <div>Headquartered in <strong>New Delhi, India</strong> • GSTIN: <span style="font-family:'JetBrains Mono',monospace;">23CUMPP9905P2ZP</span></div>
+      <div class="footer-links">
+        <a href="/">Home</a>
+        <a href="/contact">Contact & Grievance</a>
+        <a href="/safety">Trust & Safety</a>
+        <a href="/child-safety">Child Safety</a>
+        <a href="/terms">Terms of Service</a>
+        <a href="/delete-account">Delete Account</a>
+      </div>
+    </footer>
+  </main>
+
 </body>
 </html>

@@ -3,156 +3,621 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Zero-Tolerance UGC & Safety Rules — Blunderr Dating</title>
+  <title>Dating Safety & Verification Guidelines | BlunderR India</title>
+  <meta name="description" content="Read BlunderR dating safety standards in India: how 3D face verification works, in-person date safety tips, emergency helplines, and grievance redressal.">
+  <link rel="canonical" href="https://blunderr.in/safety">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+  <link rel="icon" href="/favicon.ico" sizes="48x48 32x32 16x16">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #08080e;
-      --card: #12121a;
-      --text: #e2e8f0;
-      --muted: #94a3b8;
-      --accent: #ff2b66;
-      --accent-gold: #f59e0b;
-      --border: #1e293b;
+      --bg: #05060A;
+      --card: rgba(13, 16, 29, 0.75);
+      --card-border: rgba(255, 255, 255, 0.09);
+      --card-hover: rgba(255, 255, 255, 0.16);
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --dim: #64748B;
+      --brand: #FF385C;
+      --brand-glow: rgba(255, 56, 92, 0.35);
+      --emerald: #10B981;
+      --emerald-glow: rgba(16, 185, 129, 0.25);
+      --cyan: #38BDF8;
+      --cyan-glow: rgba(56, 189, 248, 0.2);
+      --amber: #F59E0B;
+      --danger: #EF4444;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    html {
+      scroll-behavior: smooth;
     }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background-color: var(--bg);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 50% 0%, #151028 0%, #07080F 50%, #030407 100%);
+      background-attachment: fixed;
       color: var(--text);
       line-height: 1.7;
-      margin: 0;
-      padding: 40px 20px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 32px 16px 60px;
     }
-    .container {
-      max-width: 840px;
-      margin: 0 auto;
-      background: var(--card);
-      padding: 40px;
-      border-radius: 16px;
-      border: 1px solid var(--border);
-    }
-    h1 {
-      color: #fff;
-      font-size: 2.2rem;
-      margin-bottom: 8px;
-    }
-    .badge {
-      display: inline-block;
-      background: rgba(255, 43, 102, 0.15);
-      color: var(--accent);
-      padding: 4px 12px;
+
+    /* Header Nav */
+    .nav-bar {
+      width: 100%;
+      max-width: 900px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px;
+      margin-bottom: 30px;
+      background: rgba(11, 14, 25, 0.7);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--card-border);
       border-radius: 20px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      margin-bottom: 24px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
     }
-    .shield-box {
-      background: rgba(245, 158, 11, 0.1);
-      border: 1px solid rgba(245, 158, 11, 0.3);
-      border-radius: 12px;
-      padding: 20px;
-      margin: 24px 0;
-    }
-    .shield-box h3 {
-      color: var(--accent-gold);
-      margin-top: 0;
-      margin-bottom: 8px;
-      font-size: 1.1rem;
-    }
-    .shield-box p {
-      margin: 0;
-      color: #cbd5e1;
-      font-size: 0.95rem;
-    }
-    h2 {
-      color: #f8fafc;
-      font-size: 1.3rem;
-      margin-top: 32px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 8px;
-    }
-    p, li {
-      color: var(--muted);
-      font-size: 0.98rem;
-    }
-    ul {
-      padding-left: 20px;
-    }
-    a {
-      color: var(--accent);
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
       text-decoration: none;
     }
-    a:hover {
-      text-decoration: underline;
+    .logo-monogram {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: #0B0E1B;
+      border: 1.5px solid rgba(255, 255, 255, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 900;
+      box-shadow: 0 6px 20px var(--brand-glow);
     }
+    .monogram-b { color: #FFF; }
+    .monogram-r { color: var(--brand); display: inline-block; transform: scaleX(-1); }
+    .brand-wordmark {
+      font-size: 1.25rem;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      color: #FFF;
+    }
+    .brand-wordmark .accent-r {
+      color: var(--brand);
+      display: inline-block;
+      transform: scaleX(-1);
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .nav-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 10px;
+      transition: all 0.2s;
+    }
+    .nav-link:hover {
+      color: #FFF;
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .btn-app {
+      background: linear-gradient(135deg, var(--brand), #D91B48);
+      color: #FFF;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 800;
+      padding: 8px 16px;
+      border-radius: 12px;
+      box-shadow: 0 4px 16px var(--brand-glow);
+      transition: all 0.2s;
+    }
+    .btn-app:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(255, 56, 92, 0.5);
+    }
+
+    /* Container */
+    .container {
+      width: 100%;
+      max-width: 900px;
+      background: var(--card);
+      backdrop-filter: blur(25px);
+      -webkit-backdrop-filter: blur(25px);
+      border: 1px solid var(--card-border);
+      border-radius: 28px;
+      padding: 46px 42px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7);
+    }
+
+    /* Header */
+    .header-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6EE7B7;
+      padding: 6px 16px;
+      border-radius: 30px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+    h1 {
+      font-size: 2.4rem;
+      font-weight: 900;
+      letter-spacing: -0.8px;
+      color: #FFF;
+      margin-bottom: 12px;
+      line-height: 1.25;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 1.05rem;
+      margin-bottom: 24px;
+      line-height: 1.6;
+    }
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding: 12px 18px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 14px;
+      margin-bottom: 34px;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+    .meta-bar strong {
+      color: #FFF;
+    }
+
+    /* Jump Pills */
+    .jump-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 38px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--card-border);
+    }
+    .pill {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #CBD5E1;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    .pill:hover {
+      background: rgba(255, 56, 92, 0.15);
+      border-color: rgba(255, 56, 92, 0.4);
+      color: #FFF;
+    }
+
+    /* Emergency Hotlines Grid */
+    .hotlines-card {
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, rgba(13, 16, 29, 0.85) 100%);
+      border: 1.5px solid rgba(239, 68, 68, 0.35);
+      border-radius: 22px;
+      padding: 26px 26px;
+      margin-bottom: 36px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+    }
+    .hotlines-title {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: #FCA5A5;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .hotlines-desc {
+      color: #CBD5E1;
+      font-size: 0.92rem;
+      margin-bottom: 18px;
+    }
+    .hotlines-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+    }
+    .hotline-item {
+      background: rgba(7, 9, 18, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+      transition: transform 0.2s;
+    }
+    .hotline-item:hover {
+      transform: translateY(-2px);
+      border-color: rgba(239, 68, 68, 0.5);
+    }
+    .hotline-number {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: #FFF;
+      letter-spacing: 0.5px;
+    }
+    .hotline-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    /* Section Styles */
+    .section-card {
+      margin-bottom: 34px;
+      padding-bottom: 28px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .section-card:last-of-type {
+      border-bottom: none;
+      margin-bottom: 20px;
+      padding-bottom: 0;
+    }
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .section-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+    }
+    h2 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #FFF;
+      letter-spacing: -0.3px;
+    }
+    p {
+      color: #CBD5E1;
+      font-size: 0.98rem;
+      line-height: 1.7;
+      margin-bottom: 16px;
+    }
+    ul {
+      margin: 12px 0 20px 20px;
+      color: #CBD5E1;
+    }
+    li {
+      margin-bottom: 10px;
+      font-size: 0.96rem;
+      line-height: 1.6;
+    }
+    li strong {
+      color: #FFF;
+    }
+
+    /* Rule Grid */
+    .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin: 18px 0;
+    }
+    .rule-box {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .rule-num {
+      display: inline-block;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(255, 56, 92, 0.2);
+      color: var(--brand);
+      text-align: center;
+      line-height: 28px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      margin-bottom: 10px;
+    }
+    .rule-title {
+      font-weight: 800;
+      color: #FFF;
+      font-size: 1.05rem;
+      margin-bottom: 6px;
+    }
+    .rule-desc {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* Action CTA Box */
+    .action-box {
+      text-align: center;
+      padding: 34px 24px;
+      background: rgba(18, 22, 38, 0.55);
+      border: 1px dashed rgba(255, 255, 255, 0.15);
+      border-radius: 22px;
+      margin-top: 36px;
+    }
+    .action-box h3 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #FFF;
+      margin-bottom: 8px;
+    }
+    .action-box p {
+      color: var(--muted);
+      font-size: 0.94rem;
+      margin-bottom: 22px;
+    }
+    .btn-safety {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, var(--brand), #D91B48);
+      color: #FFF;
+      text-decoration: none;
+      padding: 12px 26px;
+      border-radius: 25px;
+      font-weight: 800;
+      font-size: 0.96rem;
+      box-shadow: 0 8px 24px var(--brand-glow);
+      transition: all 0.2s;
+    }
+    .btn-safety:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 30px rgba(255, 56, 92, 0.55);
+    }
+
+    /* Footer */
     .footer {
       margin-top: 40px;
-      padding-top: 20px;
-      border-top: 1px solid var(--border);
-      font-size: 0.85rem;
-      text-align: center;
+      padding-top: 28px;
+      border-top: 1px solid var(--card-border);
       color: var(--muted);
+      font-size: 0.88rem;
+      text-align: center;
+      line-height: 1.8;
+    }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 14px;
+    }
+    .footer-links a {
+      color: var(--dim);
+      text-decoration: none;
+      font-weight: 600;
+      transition: color 0.2s;
+    }
+    .footer-links a:hover {
+      color: var(--brand);
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: 30px 20px;
+      }
+      h1 {
+        font-size: 1.85rem;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>🛡️ Zero-Tolerance UGC & Safety Rules</h1>
-    <div class="badge">Last Updated: October 2026 • Shield 360 & App Store Guideline 1.2 Compliant</div>
 
-    <div class="shield-box">
-      <h3>🚨 Zero-Tolerance Policy Notice</h3>
-      <p>Blunderr Dating enforces a strict <strong>zero-tolerance policy</strong> against objectionable user-generated content (UGC), harassment, exploitation, and abuse. Any user engaging in prohibited conduct will face <strong>immediate permanent account suspension and hardware device ban</strong>.</p>
+  <!-- Top Navigation Bar -->
+  <nav class="nav-bar">
+    <a href="/" class="brand-logo">
+      <div class="logo-monogram">
+        <span class="monogram-b">B</span><span class="monogram-r">R</span>
+      </div>
+      <div class="brand-wordmark">BLUNDER<span class="accent-r">R</span></div>
+    </a>
+    <div class="nav-actions">
+      <a href="/" class="nav-link">← Back to Home</a>
+      <a href="/webview/" class="btn-app">⚡ Open Web App</a>
+    </div>
+  </nav>
+
+  <!-- Main Container -->
+  <main class="container">
+    <div class="header-badge">
+      <span>🛡️</span> Zero-Tolerance UGC & Safety Standards
+    </div>
+    <h1>Dating Safety & Member Verification Guidelines</h1>
+    <p class="subtitle">Member safety is non-negotiable. Learn how our 3D biometric verification, SafeDate check-in tools, emergency helplines, and 24-hour review SLAs protect your online and real-world dating experience in India.</p>
+
+    <div class="meta-bar">
+      <div><strong>Operator:</strong> Bharat Generic Enterprises</div>
+      <div><strong>Safety Desk:</strong> <a href="mailto:support@blunderr.in" style="color:var(--brand); text-decoration:none;">support@blunderr.in</a></div>
+      <div><strong>Action SLA:</strong> Within 24 Hours</div>
+      <div><strong>App Store:</strong> Guideline 1.2 Compliant</div>
     </div>
 
-    <h2>1. Prohibited Content & Behavior</h2>
-    <p>You agree to adhere to these community standards at all times. The following are strictly forbidden on Blunderr Dating:</p>
-    <ul>
-      <li><strong>Explicit Nudity & Sexual Content:</strong> Uploading or sending explicit nudity, pornographic images, or sexually suggestive media.</li>
-      <li><strong>Hate Speech & Discrimination:</strong> Content promoting violence, hatred, or discrimination based on race, religion, gender, sexual orientation, disability, or national origin.</li>
-      <li><strong>Harassment & Bullying:</strong> Threatening, stalking, intimidating, insulting, or repeatedly sending unwelcome messages to any user.</li>
-      <li><strong>Commercial Solicitation & Prostitution:</strong> Offering or soliciting escort services, prostitution, commercial sexual activity, or financial scams.</li>
-      <li><strong>Fake Identity & Impersonation:</strong> Using stolen photos, creating false profiles, or pretending to be someone else.</li>
-      <li><strong>Extortion & Unsolicited Media:</strong> Sharing private content without consent, blackmailing, or spamming unsolicited links.</li>
-    </ul>
-
-    <h2>2. Moderation & 24-Hour Review Action</h2>
-    <p>Blunderr Dating utilizes real-time automated AI content filters (including automated image nudity detection) alongside dedicated human Trust & Safety moderators. All reported content or user profiles are investigated and acted upon within <strong>24 hours</strong> of submission.</p>
-
-    <h2>3. In-App User Controls (Block & Report)</h2>
-    <p>Every profile card and active chat lounge features built-in safety controls:</p>
-    <ul>
-      <li><strong>Report Profile / Chat:</strong> Tap the 🚨 icon on any profile or chat screen to submit an instant report to our safety team.</li>
-      <li><strong>Block User:</strong> Instantly block any user to prevent them from ever viewing your profile or contacting you again.</li>
-      <li><strong>Unmatch:</strong> Sever connection and permanently remove the chat lounge at any time.</li>
-    </ul>
-
-    <h2>4. Real-World Date Safety Guidelines</h2>
-    <p>When meeting matches in person, always prioritize your safety:</p>
-    <ul>
-      <li><strong>Meet in Public Venues:</strong> Always arrange initial dates in well-populated public places (or use our verified Safe Date Spots).</li>
-      <li><strong>Share Date Details:</strong> Inform a trusted friend or family member of your location and plans. Use the app's Safe Date SOS button to share emergency tracking links.</li>
-      <li><strong>Control Your Transportation:</strong> Arrange your own transportation to and from the venue.</li>
-      <li><strong>Never Send Money:</strong> Never transfer money, share bank details, or fulfill financial requests from online matches.</li>
-    </ul>
-
-    <h2>5. Child Sexual Abuse Material (CSAM) & Exploitation (CSAE) Policy</h2>
-    <p>Blunderr Dating enforces an uncompromising, absolute <strong>zero-tolerance policy</strong> against Child Sexual Exploitation and Abuse (CSAE) and Child Sexual Abuse Material (CSAM) in strict compliance with the Protection of Children from Sexual Offences (POCSO) Act, global standards, and Google Play Child Safety policies:</p>
-    <ul>
-      <li><strong>Strict 18+ Requirement:</strong> Blunderr is exclusively for adults aged 18 and older. Minors are strictly prohibited from creating accounts or using the platform. Any underage accounts discovered or reported are permanently terminated immediately.</li>
-      <li><strong>Absolute Prohibition:</strong> The creation, uploading, sharing, transmission, or solicitation of any child sexual abuse material (CSAM), grooming, sexualization of minors, or child sexual exploitation and abuse (CSAE) is strictly forbidden.</li>
-      <li><strong>Immediate Law Enforcement Reporting:</strong> Any instance or suspected occurrence of CSAM/CSAE is immediately purged from our servers, permanently banned, and reported directly to the <strong>National Center for Missing & Exploited Children (NCMEC)</strong>, Indian Cyber Crime Coordination Centre (I4C), and relevant law enforcement authorities.</li>
-      <li><strong>Dedicated Child Safety Officer:</strong> Inquiries, regulatory notices, and reports regarding child safety should be sent directly to our designated safety team at <a href="mailto:admin@blunderr.in">admin@blunderr.in</a>. Reports are reviewed and actioned on an immediate priority basis.</li>
-    </ul>
-
-    <h2>6. Contact Safety Team</h2>
-    <p>If you encounter immediate safety concerns or need assistance with a report, contact our Safety & Compliance desk directly:</p>
-    <p>Email: <a href="mailto:admin@blunderr.in">admin@blunderr.in</a><br>
-    Help Desk: Open the <strong>Support & FAQs</strong> tab in the Blunderr app to raise a live priority ticket.</p>
-
-    <div class="footer">
-      &copy; 2026 Blunderr Dating. All rights reserved.<br>
-      <a href="/terms">Terms of Service</a> • <a href="/privacy">Privacy Policy</a> • <a href="/safety">Safety & CSAE Standards</a> • <a href="/delete-account">Delete Account</a>
+    <!-- Emergency Hotlines Box -->
+    <div class="hotlines-card">
+      <div class="hotlines-title">
+        <span>🚨</span> National Emergency & Safety Hotlines (India)
+      </div>
+      <div class="hotlines-desc">
+        If you feel unsafe or encounter an immediate physical emergency during any date, reach out immediately to law enforcement:
+      </div>
+      <div class="hotlines-grid">
+        <div class="hotline-item">
+          <div class="hotline-number">112</div>
+          <div class="hotline-label">National Emergency Police</div>
+        </div>
+        <div class="hotline-item">
+          <div class="hotline-number">1091 / 181</div>
+          <div class="hotline-label">National Women Helpline</div>
+        </div>
+        <div class="hotline-item">
+          <div class="hotline-number">1930</div>
+          <div class="hotline-label">Cyber Crime Financial Fraud</div>
+        </div>
+        <div class="hotline-item">
+          <div class="hotline-number" style="font-size:1.1rem; color:var(--brand);">support@blunderr.in</div>
+          <div class="hotline-label">BlunderR Safety Escalation</div>
+        </div>
+      </div>
     </div>
-  </div>
+
+    <!-- Quick Jump Navigation Pills -->
+    <div class="jump-pills">
+      <a href="#prohibited" class="pill">1. Prohibited Conduct</a>
+      <a href="#moderation" class="pill">2. 24h Review SLA</a>
+      <a href="#controls" class="pill">3. Block & Report Tools</a>
+      <a href="#rules" class="pill">4. Real Date Rules</a>
+      <a href="#child-safety" class="pill">5. Minor Protection</a>
+      <a href="#contact" class="pill">6. Safety Helpdesk</a>
+    </div>
+
+    <!-- Section 1 -->
+    <section id="prohibited" class="section-card">
+      <div class="section-header">
+        <div class="section-icon">⛔</div>
+        <h2>1. Prohibited Behavior & Zero Tolerance</h2>
+      </div>
+      <p>BlunderR enforces strict zero tolerance against abusive, fraudulent, or objectionable conduct. Engaging in any of the following will result in an immediate hardware ban:</p>
+      <ul>
+        <li><strong>Explicit Nudity & Obscene Content:</strong> Sending unsolicited sexual images, uploading pornographic media, or posting non-consensual imagery.</li>
+        <li><strong>Catfishing & Synthetic Impersonation:</strong> Using stolen pictures, deepfakes, or photos of other individuals.</li>
+        <li><strong>Hate Speech & Discrimination:</strong> Any abuse, threat, or discrimination based on gender, caste, religion, orientation, or disability.</li>
+        <li><strong>Harassment, Stalking & Extortion:</strong> Continuous unwanted contact after rejection, threats of public exposure, or blackmail.</li>
+        <li><strong>Commercial Exploitation:</strong> Soliciting escort services, sex work, commercial promotions, or multi-level marketing schemes.</li>
+      </ul>
+    </section>
+
+    <!-- Section 2 -->
+    <section id="moderation" class="section-card">
+      <div class="section-header">
+        <div class="section-icon">⚡</div>
+        <h2>2. Real-Time AI Filters & 24-Hour Human Review</h2>
+      </div>
+      <p>Our Trust & Safety operations deploy dual-layer defense architecture:</p>
+      <ul>
+        <li><strong>Automated AI Vision Filters:</strong> Profiles and photos are scanned with computer vision filters upon upload to intercept explicit nudity before it ever appears in feed.</li>
+        <li><strong>24/7 Human Investigation:</strong> Every user report is assigned to a safety specialist and resolved within <strong>24 hours</strong> of submission.</li>
+        <li><strong>Hardware-Level Ban Enforcement:</strong> Suspended accounts have their device fingerprints blacklisted, preventing re-registration.</li>
+      </ul>
+    </section>
+
+    <!-- Section 3 -->
+    <section id="controls" class="section-card">
+      <div class="section-header">
+        <div class="section-icon">🎛️</div>
+        <h2>3. In-App User Safety Controls</h2>
+      </div>
+      <p>Every member has immediate, tactile control over their interactions:</p>
+      <ul>
+        <li><strong>Instant Block:</strong> One tap severs all visibility. The blocked user cannot view your profile or contact you.</li>
+        <li><strong>Direct Incident Reporting:</strong> Tap the 🚨 icon on any profile or message to submit an instant report with optional evidence screenshots.</li>
+        <li><strong>Unmatch with Wipe:</strong> Unmatching instantly deletes the shared chat lounge and purges messages from both devices.</li>
+      </ul>
+    </section>
+
+    <!-- Section 4 -->
+    <section id="rules" class="section-card">
+      <div class="section-header">
+        <div class="section-icon">🤝</div>
+        <h2>4. The 4 Golden Rules of Real-World Dating</h2>
+      </div>
+      <p>When transitioning from in-app chats to an in-person date within our 72-hour meetup window, always practice essential personal safety:</p>
+      
+      <div class="rules-grid">
+        <div class="rule-box">
+          <div class="rule-num">1</div>
+          <div class="rule-title">Public Venues Only</div>
+          <div class="rule-desc">Always pick vibrant, well-lit cafes, restaurants, or verified SafeDate partner spots for your first meetups. Avoid secluded private locations.</div>
+        </div>
+        <div class="rule-box">
+          <div class="rule-num">2</div>
+          <div class="rule-title">Share Date Details</div>
+          <div class="rule-desc">Inform a friend or family member of who you are meeting, where, and when. Use WhatsApp or Google live location sharing.</div>
+        </div>
+        <div class="rule-box">
+          <div class="rule-num">3</div>
+          <div class="rule-title">Own Transportation</div>
+          <div class="rule-desc">Never rely on your date for your ride to or from the venue. Always have your own cab or transit arrangement ready.</div>
+        </div>
+        <div class="rule-box">
+          <div class="rule-num">4</div>
+          <div class="rule-title">Never Send Money</div>
+          <div class="rule-desc">No genuine date will ask you for UPI transfers, emergency hospital bills, or gift cards. Anyone asking for money is an immediate scammer.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5 -->
+    <section id="child-safety" class="section-card">
+      <div class="section-header">
+        <div class="section-icon">👶</div>
+        <h2>5. Absolute Zero Tolerance on Minor Safety (CSAM/CSAE)</h2>
+      </div>
+      <p>BlunderR is exclusively for adults aged 18 and older. We enforce an uncompromising zero-tolerance policy against Child Sexual Abuse Material (CSAM) and Child Sexual Exploitation and Abuse (CSAE) in compliance with the POCSO Act 2012 and Google Play child safety guidelines. Any violation triggers immediate reporting to the National Center for Missing & Exploited Children (NCMEC) and Indian Cyber Crime Coordination Centre (I4C).</p>
+      <p>Read our full dedicated <a href="/child-safety" style="color:var(--brand); font-weight:700;">Child Safety Standards Policy ➔</a></p>
+    </section>
+
+    <!-- Action CTA Box -->
+    <div class="action-box">
+      <h3>Need to Escalate a Safety Concern?</h3>
+      <p>Our dedicated Trust & Safety officers are available 24/7 to safeguard your experience.</p>
+      <a href="mailto:support@blunderr.in?subject=Safety%20Incident%20Report" class="btn-safety">
+        <span>🚨 Contact Safety Desk: support@blunderr.in</span> ➔
+      </a>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div>&copy; 2026 Bharat Generic Enterprises. Brand: <strong>BlunderR</strong>. All rights reserved.</div>
+      <div>Operating Jurisdiction: <strong>New Delhi, India</strong> • GSTIN: <span style="font-family:'JetBrains Mono',monospace;">23CUMPP9905P2ZP</span></div>
+      <div class="footer-links">
+        <a href="/">Home</a>
+        <a href="/contact">Contact & Grievance</a>
+        <a href="/child-safety">Child Safety</a>
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/terms">Terms of Service</a>
+        <a href="/delete-account">Delete Account</a>
+      </div>
+    </footer>
+  </main>
+
 </body>
 </html>

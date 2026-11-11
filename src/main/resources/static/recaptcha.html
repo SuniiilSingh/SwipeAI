@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BlunderR Phone Verification</title>
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
+  <link rel="preconnect" href="https://www.google.com" crossorigin>
+  <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    #recaptcha-container {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+  </style>
+</head>
+<body>
+  <div id="recaptcha-container"></div>
+
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const apiKey = urlParams.get('apiKey');
+    const authDomain = urlParams.get('authDomain') || 'blunderr-e702b.firebaseapp.com';
+    const projectId = urlParams.get('projectId') || 'blunderr-e702b';
+
+    function notify(data) {
+      try {
+        if (window.ReactNativeWebView && window.ReactNativeWebView.postMessage) {
+          window.ReactNativeWebView.postMessage(JSON.stringify(data));
+        } else if (window.parent && window.parent.postMessage) {
+          window.parent.postMessage(JSON.stringify(data), '*');
+        }
+      } catch (e) {}
+    }
+
+    if (!apiKey) {
+      notify({ type: 'ERROR', message: 'API key missing' });
+    } else {
+      const firebaseConfig = {
+        apiKey: apiKey,
+        authDomain: authDomain,
+        projectId: projectId
+      };
+
+      try {
+        firebase.initializeApp(firebaseConfig);
+
+        function initVerifier() {
+          if (window.recaptchaVerifier) {
+            try {
+              if (typeof window.recaptchaVerifier.clear === 'function') {
+                window.recaptchaVerifier.clear();
+              }
+            } catch (e) {}
+            window.recaptchaVerifier = null;
+          }
+          const container = document.getElementById('recaptcha-container');
+          if (container) {
+            container.innerHTML = '';
+          }
+          window.recaptchaVerifier = new firebase.auth.RecaptchaVerifier('recaptcha-container', {
+            size: 'invisible',
+            callback: function(response) {
+              console.log('[reCAPTCHA] token received');
+              notify({ type: 'HIDE_CHALLENGE' });
+            },
+            'expired-callback': function() {
+              console.log('[reCAPTCHA] token expired');
+              initVerifier();
+            }
+          });
+
+          return window.recaptchaVerifier.render().then(function(widgetId) {
+            window.recaptchaWidgetId = widgetId;
+            notify({ type: 'READY' });
+            return widgetId;
+          }).catch(function(e) {
+            notify({ type: 'READY' });
+          });
+        }
+
+        initVerifier();
+
+        let isSending = false;
+
+        function resetVerifier() {
+          isSending = false;
+          window.confirmationResult = null;
+          notify({ type: 'HIDE_CHALLENGE' });
+          return initVerifier();
+        }
+
+        function checkChallenge() {
+          try {
+            const bframe = document.querySelector('iframe[src*="bframe"]');
+            if (bframe && bframe.parentElement) {
+              const p = bframe.parentElement;
+              const style = window.getComputedStyle(p);
+              if (style.visibility !== 'hidden' && style.opacity !== '0' && p.offsetWidth > 100) {
+                notify({ type: 'SHOW_CHALLENGE' });
+                return;
+              }
+            }
+          } catch(e) {}
+        }
+        setInterval(checkChallenge, 400);
+
+        function sendCode(targetPhone) {
+          if (isSending) {
+            console.log('sendCode already in progress, skipping duplicate');
+            return;
+          }
+          if (!targetPhone) {
+            notify({ type: 'ERROR', message: 'Phone number is required' });
+            return;
+          }
+          isSending = true;
+
+          const prep = window.confirmationResult ? resetVerifier() : Promise.resolve();
+
+          prep.then(function() {
+            if (!window.recaptchaVerifier) {
+              return initVerifier();
+            }
+            return Promise.resolve();
+          })
+          .then(function() {
+            return firebase.auth().signInWithPhoneNumber(targetPhone, window.recaptchaVerifier);
+          })
+          .then(function(confirmationResult) {
+            isSending = false;
+            window.confirmationResult = confirmationResult;
+            notify({ type: 'HIDE_CHALLENGE' });
+            notify({
+              type: 'CODE_SENT',
+              verificationId: confirmationResult.verificationId
+            });
+          })
+          .catch(function(error) {
+            isSending = false;
+            notify({ type: 'HIDE_CHALLENGE' });
+            initVerifier();
+            notify({
+              type: 'ERROR',
+              message: error.message,
+              code: error.code
+            });
+          });
+        }
+
+        function verifyCode(code) {
+          if (!window.confirmationResult) {
+            notify({ type: 'ERROR', message: 'No active verification session.' });
+            return;
+          }
+          window.confirmationResult.confirm(code)
+            .then(function(result) {
+              return result.user.getIdToken();
+            })
+            .then(function(idToken) {
+              notify({
+                type: 'VERIFIED',
+                idToken: idToken
+              });
+            })
+            .catch(function(error) {
+              notify({
+                type: 'ERROR',
+                message: error.message,
+                code: error.code
+              });
+            });
+        }
+
+        window.sendCode = sendCode;
+        window.verifyCode = verifyCode;
+        window.resetVerifier = resetVerifier;
+
+        function onMessageReceived(event) {
+          try {
+            const data = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
+            if (!data || !data.type) return;
+            if (data.type === 'SEND_CODE') {
+              sendCode(data.phone);
+            } else if (data.type === 'VERIFY_CODE') {
+              verifyCode(data.code);
+            } else if (data.type === 'RESET') {
+              resetVerifier();
+            }
+          } catch(e) {}
+        }
+
+        window.addEventListener('message', onMessageReceived);
+        document.addEventListener('message', onMessageReceived);
+      } catch (err) {
+        notify({ type: 'ERROR', message: err.message });
+      }
+    }
+  </script>
+</body>
+</html>

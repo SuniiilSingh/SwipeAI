@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment Successful • BLUNDERR Dating Active Plans</title>
+  <meta name="description" content="Your BLUNDERR VIP plan or micro-sachet has been activated successfully. View your live active plans, sparks balance, and perks.">
+  <meta name="theme-color" content="#0A0B0E">
+  
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #0A0B0E;
+      --card-bg: rgba(18, 19, 28, 0.96);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --primary: #E94057;
+      --primary-gradient: linear-gradient(135deg, #E94057 0%, #8A2387 100%);
+      --success: #10B981;
+      --success-gradient: linear-gradient(135deg, #10B981 0%, #059669 100%);
+      --text-main: #FFFFFF;
+      --text-muted: #9CA3AF;
+      --text-sub: #6B7280;
+      --gold: #F59E0B;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Ambient Glow Behind Container */
+    .ambient-glow {
+      position: fixed;
+      width: 480px;
+      height: 480px;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.18) 0%, rgba(233, 64, 87, 0.08) 50%, transparent 70%);
+      top: -100px;
+      left: 50%;
+      transform: translateX(-50%);
+      filter: blur(80px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Top Nav */
+    .top-nav {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--card-border);
+      background: rgba(10, 11, 14, 0.85);
+      backdrop-filter: blur(12px);
+    }
+
+    .brand-logo {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      text-decoration: none;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .flip-r {
+      display: inline-block;
+      transform: scaleX(-1);
+      color: var(--primary);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .nav-btn {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 20px;
+      border: 1px solid var(--card-border);
+      transition: all 0.2s;
+    }
+
+    .nav-btn:hover {
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    /* Main Container */
+    .main-wrap {
+      position: relative;
+      z-index: 5;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 36px 20px 60px;
+      width: 100%;
+    }
+
+    /* Success Header Banner */
+    .success-hero {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .success-icon-wrap {
+      position: relative;
+      width: 84px;
+      height: 84px;
+      margin: 0 auto 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .success-pulse-ring {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: rgba(16, 185, 129, 0.2);
+      animation: pulseGrow 2s infinite ease-out;
+    }
+
+    @keyframes pulseGrow {
+      0% { transform: scale(0.9); opacity: 0.9; }
+      100% { transform: scale(1.6); opacity: 0; }
+    }
+
+    .success-icon-circle {
+      position: relative;
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      background: var(--success-gradient);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 38px;
+      color: #fff;
+      box-shadow: 0 8px 30px rgba(16, 185, 129, 0.45);
+    }
+
+    .success-title {
+      font-size: 28px;
+      font-weight: 900;
+      margin-bottom: 8px;
+      letter-spacing: -0.5px;
+    }
+
+    .success-subtitle {
+      font-size: 15px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* Card Shared Styles */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 22px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Active Plans Card */
+    .active-plan-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .active-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #10B981;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .active-plan-title {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .active-plan-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    /* User Profile Pill */
+    .user-profile-strip {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 20px;
+    }
+
+    .profile-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #1F2937;
+      border: 2px solid var(--success);
+      object-fit: cover;
+    }
+
+    .profile-meta {
+      flex: 1;
+    }
+
+    .profile-name-row {
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .profile-verified-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: #10B981;
+      background: rgba(16, 185, 129, 0.15);
+      padding: 2px 8px;
+      border-radius: 10px;
+    }
+
+    .profile-phone-row {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Perks Live Grid */
+    .perks-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .perk-item {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .perk-icon {
+      font-size: 22px;
+      line-height: 1;
+      padding-top: 2px;
+    }
+
+    .perk-text-wrap {
+      flex: 1;
+    }
+
+    .perk-heading {
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .perk-balance-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 10px;
+      background: rgba(16, 185, 129, 0.2);
+      color: #10B981;
+    }
+
+    .perk-detail {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Receipt Details Accordion / Rows */
+    .receipt-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      font-size: 13px;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.06);
+    }
+
+    .receipt-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .receipt-label {
+      color: var(--text-muted);
+    }
+
+    .receipt-value {
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .receipt-value.price {
+      font-size: 16px;
+      font-weight: 800;
+      color: #10B981;
+    }
+
+    /* Action Buttons */
+    .action-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 26px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--primary-gradient);
+      color: #fff;
+      border: none;
+      padding: 16px 20px;
+      border-radius: var(--radius-md);
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 6px 22px rgba(233, 64, 87, 0.4);
+      transition: all 0.2s;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px rgba(233, 64, 87, 0.55);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff;
+      border: 1px solid var(--card-border);
+      padding: 14px 20px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Confetti Canvas */
+    #confettiCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 99;
+    }
+
+    /* Footer */
+    .legal-footer {
+      border-top: 1px solid var(--card-border);
+      padding: 24px;
+      text-align: center;
+      color: var(--text-sub);
+      font-size: 12px;
+      margin-top: auto;
+      line-height: 1.6;
+    }
+
+    .legal-footer a {
+      color: var(--text-muted);
+      text-decoration: none;
+      margin: 0 6px;
+    }
+
+    .legal-footer a:hover {
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-glow"></div>
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- Top Navigation -->
+  <header class="top-nav">
+    <a href="/" class="brand-logo">
+      BLUNDER<span class="flip-r">R</span>
+    </a>
+    <div class="nav-actions">
+      <a href="/vip.html" class="nav-btn">VIP Store</a>
+      <a href="/webview/" class="nav-btn" style="background: rgba(233, 64, 87, 0.15); border-color: rgba(233, 64, 87, 0.4); color: #fff;">Open App</a>
+    </div>
+  </header>
+
+  <!-- Main Content Wrap -->
+  <main class="main-wrap">
+    <!-- Success Hero -->
+    <div class="success-hero">
+      <div class="success-icon-wrap">
+        <div class="success-pulse-ring"></div>
+        <div class="success-icon-circle">✓</div>
+      </div>
+      <h1 class="success-title">Payment Confirmed!</h1>
+      <p class="success-subtitle">
+        Your BLUNDER<span class="flip-r">R</span> plan is now live. Perks and balances have been credited to your account.
+      </p>
+    </div>
+
+    <!-- Active Plans Card -->
+    <section class="card">
+      <div class="active-plan-header">
+        <div>
+          <span style="font-size: 12px; color: var(--text-muted); text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;">Current Active Plan</span>
+          <div id="planTitle" class="active-plan-title">
+            <span>⚡ 1 Super Spark</span>
+          </div>
+        </div>
+        <span id="planStatusBadge" class="active-badge">● Active Now</span>
+      </div>
+
+      <p id="planDesc" class="active-plan-desc">
+        Profile highlighted at top of feed with 3x reply rate. Never expires.
+      </p>
+
+      <!-- Linked Account Information -->
+      <div class="user-profile-strip">
+        <img id="userAvatar" src="/apple-touch-icon.png" alt="Profile Avatar" class="profile-avatar">
+        <div class="profile-meta">
+          <div class="profile-name-row">
+            <span id="userName">BlunderR Member</span>
+            <span id="verifiedBadge" class="profile-verified-tag">✓ Verified</span>
+          </div>
+          <div id="userPhone" class="profile-phone-row">+91 ----------</div>
+        </div>
+      </div>
+
+      <!-- Live Balances & Perks Grid -->
+      <div class="perks-grid">
+        <!-- 1. Super Sparks Balance -->
+        <div class="perk-item">
+          <div class="perk-icon">⚡</div>
+          <div class="perk-text-wrap">
+            <div class="perk-heading">
+              <span>Super Sparks</span>
+              <span id="sparksBalance" class="perk-balance-badge">1 Available</span>
+            </div>
+            <div class="perk-detail">Top feed highlight with 3x reply rate</div>
+          </div>
+        </div>
+
+        <!-- 2. Unlimited Daily Swipes -->
+        <div class="perk-item">
+          <div class="perk-icon">🔥</div>
+          <div class="perk-text-wrap">
+            <div class="perk-heading">
+              <span>Daily Swiping</span>
+              <span id="swipesBadge" class="perk-balance-badge">Active</span>
+            </div>
+            <div class="perk-detail">Unlimited candidate browsing & likes</div>
+          </div>
+        </div>
+
+        <!-- 3. Profile Boosts Balance -->
+        <div class="perk-item">
+          <div class="perk-icon">🚀</div>
+          <div class="perk-text-wrap">
+            <div class="perk-heading">
+              <span>Profile Boosts</span>
+              <span id="boostsBalance" class="perk-balance-badge">Ready</span>
+            </div>
+            <div class="perk-detail">10x visibility in peak swiping hours</div>
+          </div>
+        </div>
+
+        <!-- 4. Direct DMs -->
+        <div class="perk-item">
+          <div class="perk-icon">💌</div>
+          <div class="perk-text-wrap">
+            <div class="perk-heading">
+              <span>Direct DMs</span>
+              <span id="dmsBadge" class="perk-balance-badge">Unlocked</span>
+            </div>
+            <div class="perk-detail">Direct notes to high-intent profiles</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Plan Expiration / Validity -->
+      <div style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.2); border-radius: var(--radius-sm); padding: 12px 14px; font-size: 13px; color: #A7F3D0; display: flex; align-items: center; justify-content: space-between;">
+        <span>⏳ Validity Status:</span>
+        <b id="validityText">Never Expires (Micro-Sachet)</b>
+      </div>
+    </section>
+
+    <!-- Payment Transaction Receipt Card -->
+    <section class="card">
+      <div style="font-size: 14px; font-weight: 800; margin-bottom: 14px; display: flex; align-items: center; gap: 6px;">
+        <span>🧾 Payment Receipt</span>
+        <span style="font-size: 11px; background: rgba(255,255,255,0.06); padding: 2px 6px; border-radius: 6px; color: var(--text-muted);">Verified</span>
+      </div>
+
+      <div class="receipt-row">
+        <span class="receipt-label">Order Reference ID</span>
+        <span id="receiptOrderId" class="receipt-value" style="font-family: monospace;">order_sachet_...</span>
+      </div>
+
+      <div class="receipt-row">
+        <span class="receipt-label">Payment Channel</span>
+        <span class="receipt-value">Direct UPI (Bharat Generic Enterprises • Bharatgenericenterprises@ybl)</span>
+      </div>
+
+      <div class="receipt-row">
+        <span class="receipt-label">Transaction Status</span>
+        <span class="receipt-value" style="color: #10B981; font-weight: 700;">✅ CAPTURED & SETTLED</span>
+      </div>
+
+      <div class="receipt-row">
+        <span class="receipt-label">Amount Paid</span>
+        <span id="receiptAmount" class="receipt-value price">₹19</span>
+      </div>
+
+      <div class="receipt-row">
+        <span class="receipt-label">Captured Timestamp</span>
+        <span id="receiptTime" class="receipt-value">Just now</span>
+      </div>
+    </section>
+
+    <!-- Next Step Actions -->
+    <div class="action-group">
+      <a href="/webview/" class="btn-primary">
+        <span>🚀 Open BLUNDER<span class="flip-r">R</span> Dating App</span>
+      </a>
+      <a href="https://play.google.com/store/apps/details?id=com.blunderr.dating" target="_blank" rel="noopener noreferrer" class="btn-secondary">
+        <span>📱 Download Android App (Play Store)</span>
+      </a>
+      <span class="btn-secondary" style="opacity:0.85; cursor:pointer;" onclick="alert('BlunderR is launching soon on the Apple App Store! Stay tuned.')" title="BlunderR is launching soon on the Apple App Store — Stay Tuned!">
+        <span> iOS App: Coming Soon</span>
+      </span>
+      <a href="/vip.html" class="btn-secondary">
+        <span>🛍️ Back to VIP Store</span>
+      </a>
+    </div>
+  </main>
+
+  <!-- Legal Footer -->
+  <footer class="legal-footer">
+    <p>© 2026 <b>BLUNDER<span class="flip-r">R</span> Dating</b>. All rights reserved.</p>
+    <p>Operated by <b>Bharat Generic Enterprises</b> • 256-bit Bank Grade Security</p>
+    <div style="margin-top: 10px;">
+      <a href="/terms">Terms of Use</a> •
+      <a href="/privacy">Privacy Policy</a> •
+      <a href="/safety">Safety Rules</a> •
+      <a href="/">Home</a>
+    </div>
+  </footer>
+
+  <script>
+    const API_BASE = window.location.origin.includes('localhost') ? 'http://localhost:8080' : 'https://api.blunderr.in';
+
+    // Parse URL parameters
+    const params = new URLSearchParams(window.location.search);
+    const orderId = params.get('orderId');
+    const phone = params.get('phone');
+    const email = params.get('email');
+    const account = params.get('account') || email || phone;
+    const sku = params.get('sku');
+    const title = params.get('title');
+
+    // SKU Catalog Dictionary for Instant Local Mapping
+    const SKU_INFO = {
+      'SUPER_SPARK_1': {
+        title: '⚡ 1 Super Spark (₹1 Flash Trial)',
+        price: '₹1',
+        desc: 'Instant 1 Super Like. Profile spotlighted at top of candidate feed with 3x reply rate.',
+        validity: 'Never Expires (Valid until used)',
+        sparks: 1
+      },
+      'SUPER_SPARK_19': {
+        title: '⚡ 1 Super Spark',
+        price: '₹19',
+        desc: 'Profile highlighted at top of candidate feed with 3x reply rate.',
+        validity: 'Never Expires (Micro-Sachet)',
+        sparks: 1
+      },
+      'SPARKS_PACK_5_79': {
+        title: '✨ 5 Super Sparks Pack',
+        price: '₹79',
+        desc: '5 Super Sparks to stand out immediately across the candidate pool.',
+        validity: 'Never Expires (Micro-Sachet)',
+        sparks: 5
+      },
+      'CUTTING_CHAI_21': {
+        title: '☕ Virtual Chai Invite',
+        price: '₹21',
+        desc: 'Send digital cutting chai + 15% partner cafe discount coupon.',
+        validity: 'Never Expires (Micro-Sachet)'
+      },
+      'BOOST_1X_FRIDAY_39': {
+        title: '🚀 Friday Peak Boost',
+        price: '₹39',
+        desc: '10x profile visibility during 9 PM - 1 AM peak swiping hours.',
+        validity: 'Active (Next Peak Window)'
+      },
+      'DIRECT_DMS_3X_89': {
+        title: '💌 3 Direct DMs',
+        price: '₹89',
+        desc: 'Message high-intent profiles before matching directly into their inbox.',
+        validity: 'Never Expires'
+      },
+      'REVIVE_MATCH_19': {
+        title: '⏳ Revive Expired Match',
+        price: '₹99',
+        desc: 'Unfreeze 48h timer and restore match into active chat lounge.',
+        validity: '48 Hours Active'
+      },
+      'WEEKEND_PASS_79': {
+        title: '🔥 Weekend Dating Pass',
+        price: '₹79',
+        desc: 'Unlimited Swipes + 3 Super Sparks for peak Friday–Sunday dates.',
+        validity: '3 Days Active (Fri-Sun)'
+      },
+      'WEEKLY_PASS_149': {
+        title: '👑 Weekly VIP Pass',
+        price: '₹149',
+        desc: '7 Days Unlimited Swipes + 5 Sparks + 1 Peak Boost + 3 Direct DMs.',
+        validity: '7 Days Active'
+      },
+      'FORTNIGHT_PASS_199': {
+        title: '⭐ 14-Day Fortnight Pass',
+        price: '₹199',
+        desc: 'Two full weeks of VIP access + 6 Sparks + 2 Boosts + 5 Direct DMs.',
+        validity: '14 Days Active'
+      },
+      'WINGMAN_BUNDLE_199': {
+        title: '🎁 Weekend Wingman Bundle',
+        price: '₹199',
+        desc: 'Weekend Pass + 5 Sparks + 1 Boost + 2 Direct DMs.',
+        validity: '7 Days Active'
+      },
+      'MONTHLY_PASS_349': {
+        title: '👑 30-Day Monthly VIP Pass',
+        price: '₹349',
+        desc: 'Full 30-day VIP access + 15 Sparks + 4 Boosts + 10 Pre-Match DMs.',
+        validity: '30 Days Active'
+      },
+      'SELECT_QUARTERLY_899': {
+        title: '💎 Select Club (Quarterly)',
+        price: '₹899',
+        desc: '90-day concierge recommendations, exclusive offline mixers & priority pool.',
+        validity: '90 Days Active'
+      }
+    };
+
+    // Initialize Page with query params
+    window.addEventListener('DOMContentLoaded', async () => {
+      // 1. Initial populate from URL params
+      if (orderId) {
+        document.getElementById('receiptOrderId').innerText = orderId;
+      }
+      if (account) {
+        document.getElementById('userPhone').innerText = account;
+      }
+      if (sku && SKU_INFO[sku]) {
+        const item = SKU_INFO[sku];
+        document.getElementById('planTitle').innerHTML = `<span>${item.title}</span>`;
+        document.getElementById('planDesc').innerText = item.desc;
+        document.getElementById('receiptAmount').innerText = item.price;
+        document.getElementById('validityText').innerText = item.validity;
+        if (item.sparks) {
+          document.getElementById('sparksBalance').innerText = `${item.sparks} Available`;
+        }
+      } else if (title) {
+        document.getElementById('planTitle').innerHTML = `<span>${title}</span>`;
+      }
+
+      // 2. Fetch live order details if orderId is available
+      if (orderId) {
+        try {
+          const res = await fetch(`${API_BASE}/v1/payments/web/order-status/${orderId}`);
+          if (res.ok) {
+            const data = await res.json();
+            if (data.amountInr) {
+              document.getElementById('receiptAmount').innerText = `₹${data.amountInr}`;
+            }
+            if (data.skuTitle) {
+              document.getElementById('planTitle').innerHTML = `<span>${data.skuTitle}</span>`;
+            }
+            if (data.capturedAt) {
+              const dt = new Date(data.capturedAt);
+              document.getElementById('receiptTime').innerText = dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ', ' + dt.toLocaleDateString();
+            }
+            if (data.phone) {
+              document.getElementById('userPhone').innerText = data.phone;
+            }
+            if (data.displayName) {
+              document.getElementById('userName').innerText = data.displayName;
+            }
+            if (data.photo) {
+              document.getElementById('userAvatar').src = data.photo;
+            }
+            if (data.sparksBalance !== undefined) {
+              document.getElementById('sparksBalance').innerText = `${data.sparksBalance} Available`;
+            }
+            if (data.boostsBalance !== undefined && data.boostsBalance > 0) {
+              document.getElementById('boostsBalance').innerText = `${data.boostsBalance} Boosts`;
+            }
+            if (data.hasActivePass) {
+              document.getElementById('swipesBadge').innerText = 'VIP Unlimited';
+              if (data.passExpiry) {
+                const exp = new Date(data.passExpiry);
+                document.getElementById('validityText').innerText = `Active until ${exp.toLocaleDateString()}`;
+              }
+            }
+          }
+        } catch (e) {
+          console.warn('Could not fetch real-time order status', e);
+        }
+      }
+
+      // 3. Fetch live user details if account / phone is available
+      if (account) {
+        try {
+          const lookupParam = account.includes('@') ? `email=${encodeURIComponent(account)}` : `phone=${encodeURIComponent(account)}`;
+          const res = await fetch(`${API_BASE}/v1/payments/web/lookup-phone?${lookupParam}`);
+          if (res.ok) {
+            const data = await res.json();
+            if (data.found) {
+              if (data.displayName) document.getElementById('userName').innerText = data.displayName;
+              if (data.photo) document.getElementById('userAvatar').src = data.photo;
+              if (data.email && !data.phone) document.getElementById('userPhone').innerText = data.email;
+              if (data.sparksBalance !== undefined) {
+                document.getElementById('sparksBalance').innerText = `${data.sparksBalance} Available`;
+              }
+              if (data.boostsBalance !== undefined && data.boostsBalance > 0) {
+                document.getElementById('boostsBalance').innerText = `${data.boostsBalance} Boosts`;
+              }
+              if (data.hasActivePass) {
+                document.getElementById('swipesBadge').innerText = 'VIP Unlimited';
+                if (data.passExpiry) {
+                  const exp = new Date(data.passExpiry);
+                  document.getElementById('validityText').innerText = `Active until ${exp.toLocaleDateString()}`;
+                }
+              }
+            }
+          }
+        } catch (e) {
+          console.warn('Could not lookup user account', e);
+        }
+      }
+
+      // 4. Trigger celebration confetti
+      runConfetti();
+    });
+
+    // Lightweight Confetti Animation Canvas
+    function runConfetti() {
+      const canvas = document.getElementById('confettiCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const pieces = [];
+      const colors = ['#E94057', '#8A2387', '#10B981', '#F59E0B', '#3B82F6', '#FFFFFF'];
+
+      for (let i = 0; i < 90; i++) {
+        pieces.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height - canvas.height,
+          size: Math.random() * 8 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          speed: Math.random() * 3 + 2,
+          rotation: Math.random() * 360,
+          rotationSpeed: Math.random() * 6 - 3
+        });
+      }
+
+      let frame = 0;
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rotation * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+          ctx.restore();
+
+          p.y += p.speed;
+          p.rotation += p.rotationSpeed;
+
+          if (p.y > canvas.height) {
+            p.y = -10;
+            p.x = Math.random() * canvas.width;
+          }
+        });
+
+        frame++;
+        if (frame < 180) {
+          requestAnimationFrame(animate);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+
+      requestAnimationFrame(animate);
+    }
+  </script>
+</body>
+</html>

@@ -1232,7 +1232,7 @@
                   <thead>
                     <tr>
                       <th>User</th>
-                      <th>Phone (Masked)</th>
+                      <th>Contact (Phone & Email)</th>
                       <th>City & Neighborhood Tribe</th>
                       <th>Photos</th>
                       <th>Verification</th>
@@ -1728,7 +1728,15 @@
 
             <!-- SMTP Config Panel (Collapsible) -->
             <div class="panel-card" id="smtp-config-card" style="display:none;background:#0d111e;border-color:var(--violet);">
-              <div class="panel-title" style="color:#DDD6FE;">⚙️ SMTP Outgoing Mail Server Configuration</div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                <div class="panel-title" style="color:#DDD6FE;margin-bottom:0;">⚙️ SMTP Outgoing Mail Server Configuration</div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-ghost btn-sm" style="font-size:11px;color:#FCD34D;" onclick="applySmtpPreset('blunderr')">🟡 BlunderR (admin@blunderr.in)</button>
+                  <button type="button" class="btn btn-ghost btn-sm" style="font-size:11px;" onclick="applySmtpPreset('gmail')">🔵 Gmail</button>
+                  <button type="button" class="btn btn-ghost btn-sm" style="font-size:11px;" onclick="applySmtpPreset('brevo')">🟣 Brevo</button>
+                  <button type="button" class="btn btn-ghost btn-sm" style="font-size:11px;" onclick="applySmtpPreset('resend')">🟢 Resend</button>
+                </div>
+              </div>
               <form onsubmit="handleUpdateSmtp(event)" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;">
                 <div class="form-group" style="grid-column:span 2;">
                   <label class="form-label">SMTP Host</label>
@@ -1740,21 +1748,34 @@
                 </div>
                 <div class="form-group">
                   <label class="form-label">From Email Address</label>
-                  <input type="email" id="smtp-from" class="form-input" placeholder="offers@blunderr.in" />
+                  <input type="email" id="smtp-from" class="form-input" placeholder="auth@blunderr.in" />
                 </div>
                 <div class="form-group" style="grid-column:span 2;">
                   <label class="form-label">Username / API Key</label>
                   <input type="text" id="smtp-user" class="form-input" placeholder="SMTP Username or API Key" />
                 </div>
                 <div class="form-group" style="grid-column:span 2;">
-                  <label class="form-label">Password / Secret</label>
+                  <label class="form-label">Password / Secret / App Password</label>
                   <input type="password" id="smtp-pass" class="form-input" placeholder="SMTP Password (leave blank to keep unchanged)" />
                 </div>
-                <div style="grid-column:span 4;display:flex;justify-content:flex-end;gap:8px;">
-                  <button type="button" class="btn btn-ghost btn-sm" onclick="toggleSmtpPanel()">Cancel</button>
-                  <button type="submit" class="btn btn-primary btn-sm">💾 Save SMTP Settings</button>
+                <div style="grid-column:span 4;display:flex;justify-content:space-between;align-items:center;">
+                  <div style="font-size:12px;color:var(--text-dim);">
+                    💡 For Gmail, use an <b>App Password</b> (16 chars) from <a href="https://myaccount.google.com/apppasswords" target="_blank" style="color:#60A5FA;">Google Account &gt; Security</a>.
+                  </div>
+                  <div style="display:flex;gap:8px;">
+                    <button type="button" class="btn btn-ghost btn-sm" onclick="toggleSmtpPanel()">Cancel</button>
+                    <button type="submit" class="btn btn-primary btn-sm">💾 Save & Activate SMTP</button>
+                  </div>
                 </div>
               </form>
+
+              <!-- Live Test Dispatch Box -->
+              <div style="margin-top:16px;padding-top:16px;border-top:1px dashed rgba(255,255,255,0.1);display:flex;gap:12px;align-items:center;">
+                <div style="font-size:12px;font-weight:700;color:#6EE7B7;white-space:nowrap;">🧪 Send Live Test OTP:</div>
+                <input type="email" id="smtp-test-target-email" class="form-input" placeholder="Enter recipient email (e.g. yourname@gmail.com)" style="max-width:320px;" />
+                <button type="button" class="btn btn-primary btn-sm" id="btn-smtp-test" onclick="handleSendTestOtp()">⚡ Send Test Live OTP</button>
+                <div id="smtp-test-status" style="font-size:12px;color:var(--text-muted);"></div>
+              </div>
             </div>
 
             <!-- Offer Email Campaign Composer -->
@@ -1855,7 +1876,7 @@
               </div>
               <div class="kpi-card">
                 <div class="kpi-label">Direct UPI VPA Gateway</div>
-                <div class="kpi-value" style="color:#10B981;font-size:18px;">yb.8120969849@sbi</div>
+                <div class="kpi-value" style="color:#10B981;font-size:18px;">Bharatgenericenterprises@ybl</div>
                 <div class="kpi-meta">Bharat Generic Enterprises (0% Fee)</div>
               </div>
               <div class="kpi-card">
@@ -2386,7 +2407,8 @@
           <tr>
             <td>
               <div style="font-weight:800;">${escapeHtml(u.displayName)}</div>
-              <div style="font-size:11px;color:var(--text-dim);">${u.phoneMasked}</div>
+              <div style="font-size:11px;color:var(--text-dim);">${u.phoneMasked || 'No phone'}</div>
+              ${u.email ? `<div style="font-size:11px;color:#A5B4FC;margin-top:2px;">${u.authProvider === 'GOOGLE' ? '🇬' : '✉️'} ${escapeHtml(u.email)}</div>` : ''}
             </td>
             <td>
               <div style="font-weight:700;">${escapeHtml(u.city)}</div>
@@ -2610,7 +2632,13 @@
               <div style="font-weight:800;">${escapeHtml(u.displayName)}</div>
               <div style="font-size:10px;color:var(--text-dim);font-family:'JetBrains Mono',monospace;">${u.userId}</div>
             </td>
-            <td style="font-family:'JetBrains Mono',monospace;font-size:12px;">${u.phoneMasked}</td>
+            <td>
+              <div style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;">${u.phoneMasked || '<span style="color:var(--text-dim);font-weight:400;">No phone</span>'}</div>
+              ${u.email ? `<div style="font-size:11px;color:#A5B4FC;margin-top:2px;display:flex;align-items:center;gap:4px;">
+                <span style="font-size:12px;">${u.authProvider === 'GOOGLE' ? '🇬' : '✉️'}</span>
+                <span style="word-break:break-all;">${escapeHtml(u.email)}</span>
+              </div>` : ''}
+            </td>
             <td>
               <div style="font-weight:700;">${escapeHtml(u.city)}</div>
               <div style="font-size:11px;color:var(--text-muted);">📍 ${escapeHtml(u.microCircle)}</div>
@@ -2684,10 +2712,21 @@
               <div style="background:var(--bg-surface);border:1px solid var(--border);border-radius:12px;padding:8px 14px;display:flex;align-items:center;gap:10px;">
                 <div>
                   <div style="font-size:9px;font-weight:800;color:var(--text-dim);letter-spacing:0.6px;">REGISTERED PHONE</div>
-                  <div id="insp-phone-val" style="font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:800;">${u.phoneMasked}</div>
+                  <div id="insp-phone-val" style="font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:800;">${u.phoneMasked || 'No phone'}</div>
                 </div>
-                <button class="btn btn-ghost btn-sm" onclick="revealPhone('${u.userId}')">🔓 Reveal</button>
+                ${u.phoneMasked ? `<button class="btn btn-ghost btn-sm" onclick="revealPhone('${u.userId}')">🔓 Reveal</button>` : ''}
               </div>
+
+              <div style="background:var(--bg-surface);border:1px solid var(--border);border-radius:12px;padding:8px 14px;display:flex;align-items:center;gap:10px;">
+                <div>
+                  <div style="font-size:9px;font-weight:800;color:var(--text-dim);letter-spacing:0.6px;">VERIFIED EMAIL / GMAIL</div>
+                  <div style="font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:800;color:#FFF;">
+                    ${u.email ? escapeHtml(u.email) : '<span style="color:var(--text-dim);font-weight:400;">Not linked</span>'}
+                  </div>
+                </div>
+                ${u.email ? `<span class="status-pill status-VERIFIED" style="font-size:10px;padding:2px 8px;">${u.authProvider === 'GOOGLE' ? '🇬 Google' : '✉️ Email OTP'}</span>` : ''}
+              </div>
+
               <button class="btn btn-ghost" onclick="closeInspector()">✕ Close Profile</button>
             </div>
           </div>
@@ -4723,6 +4762,63 @@
       el.style.display = el.style.display === 'none' ? 'block' : 'none';
     }
 
+    function applySmtpPreset(type) {
+      if (type === 'blunderr') {
+        document.getElementById('smtp-host').value = 'smtpout.secureserver.net';
+        document.getElementById('smtp-port').value = '587';
+        document.getElementById('smtp-user').value = 'admin@blunderr.in';
+        document.getElementById('smtp-from').value = 'admin@blunderr.in';
+        showToast('🟡 Applied BlunderR Domain preset. Enter password for admin@blunderr.in.');
+      } else if (type === 'gmail') {
+        document.getElementById('smtp-host').value = 'smtp.gmail.com';
+        document.getElementById('smtp-port').value = '587';
+        document.getElementById('smtp-from').value = document.getElementById('smtp-user').value || 'auth@blunderr.in';
+        showToast('🔵 Applied Gmail preset (Port 587 TLS). Enter your Gmail & 16-char App Password.');
+      } else if (type === 'brevo') {
+        document.getElementById('smtp-host').value = 'smtp-relay.brevo.com';
+        document.getElementById('smtp-port').value = '587';
+        document.getElementById('smtp-from').value = 'auth@blunderr.in';
+        showToast('🟣 Applied Brevo preset. Enter your Brevo login and SMTP Master Key.');
+      } else if (type === 'resend') {
+        document.getElementById('smtp-host').value = 'smtp.resend.com';
+        document.getElementById('smtp-port').value = '587';
+        document.getElementById('smtp-user').value = 'resend';
+        document.getElementById('smtp-from').value = 'onboarding@resend.dev';
+        showToast('🟢 Applied Resend preset. Paste your API Key (re_...) as password.');
+      }
+    }
+
+    async function handleSendTestOtp() {
+      const email = document.getElementById('smtp-test-target-email').value.trim();
+      const statusEl = document.getElementById('smtp-test-status');
+      const btn = document.getElementById('btn-smtp-test');
+      if (!email) {
+        showToast('⚠️ Please enter a recipient email address.');
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = '⏳ Sending...';
+      statusEl.textContent = 'Contacting SMTP server...';
+      statusEl.style.color = '#FCD34D';
+
+      try {
+        const res = await apiCall('/marketing/test-smtp', {
+          method: 'POST',
+          body: JSON.stringify({ email: email })
+        });
+        statusEl.textContent = '✅ ' + (res.message || 'OTP dispatched successfully!');
+        statusEl.style.color = '#6EE7B7';
+        showToast('🎉 Live test OTP dispatched to ' + email);
+      } catch (err) {
+        statusEl.textContent = '❌ ' + err.message;
+        statusEl.style.color = '#EF4444';
+        showToast('⚠️ ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '⚡ Send Test Live OTP';
+      }
+    }
+
     function toggleMktCity() {
       const aud = document.getElementById('mkt-audience').value;
       document.getElementById('mkt-city-group').style.display = (aud === 'OPTED_IN_CITY') ? 'block' : 'none';
@@ -4828,7 +4924,7 @@
       const html = `
         <div style="background:#111422;border:1px solid rgba(255,255,255,0.14);border-radius:24px;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#F8FAFC;">
           <div style="background:linear-gradient(135deg,#FF385C,#7C3AED);padding:22px 28px;">
-            <div style="font-size:20px;font-weight:900;color:#FFF;">BlunderR • Exclusive Member Offer</div>
+            <div style="font-size:20px;font-weight:900;color:#FFF;">BLUNDER&#1071; • Exclusive Member Offer</div>
           </div>
           <div style="padding:28px;">
             ${badgeHtml}

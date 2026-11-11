@@ -3,118 +3,531 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Terms of Service — Blunderr Dating</title>
+  <title>Terms of Service &amp; Community Standards | BlunderR Dating</title>
+  <meta name="description" content="Read BlunderR Terms of Service and End User License Agreement (EULA). Review our zero-tolerance community standards, 18+ policy, and platform rules.">
+  <link rel="canonical" href="https://blunderr.in/terms">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+  <link rel="icon" href="/favicon.ico" sizes="48x48 32x32 16x16">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #08080e;
-      --card: #12121a;
-      --text: #e2e8f0;
-      --muted: #94a3b8;
-      --accent: #ff2b66;
-      --border: #1e293b;
+      --bg: #05060A;
+      --card: rgba(13, 16, 29, 0.75);
+      --card-border: rgba(255, 255, 255, 0.09);
+      --card-hover: rgba(255, 255, 255, 0.16);
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --dim: #64748B;
+      --brand: #FF385C;
+      --brand-glow: rgba(255, 56, 92, 0.35);
+      --emerald: #10B981;
+      --emerald-glow: rgba(16, 185, 129, 0.25);
+      --cyan: #38BDF8;
+      --cyan-glow: rgba(56, 189, 248, 0.2);
+      --amber: #F59E0B;
+      --danger: #EF4444;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    html {
+      scroll-behavior: smooth;
     }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background-color: var(--bg);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 50% 0%, #151028 0%, #07080F 50%, #030407 100%);
+      background-attachment: fixed;
       color: var(--text);
       line-height: 1.7;
-      margin: 0;
-      padding: 40px 20px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 32px 16px 60px;
     }
-    .container {
-      max-width: 840px;
-      margin: 0 auto;
-      background: var(--card);
-      padding: 40px;
-      border-radius: 16px;
-      border: 1px solid var(--border);
-    }
-    h1 {
-      color: #fff;
-      font-size: 2.2rem;
-      margin-bottom: 8px;
-    }
-    .badge {
-      display: inline-block;
-      background: rgba(255, 43, 102, 0.15);
-      color: var(--accent);
-      padding: 4px 12px;
+
+    /* Header Nav */
+    .nav-bar {
+      width: 100%;
+      max-width: 900px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px;
+      margin-bottom: 30px;
+      background: rgba(11, 14, 25, 0.7);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--card-border);
       border-radius: 20px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      margin-bottom: 24px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
     }
-    h2 {
-      color: #f8fafc;
-      font-size: 1.3rem;
-      margin-top: 32px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 8px;
-    }
-    p, li {
-      color: var(--muted);
-      font-size: 0.98rem;
-    }
-    ul {
-      padding-left: 20px;
-    }
-    a {
-      color: var(--accent);
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
       text-decoration: none;
     }
-    a:hover {
-      text-decoration: underline;
+    .logo-monogram {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: #0B0E1B;
+      border: 1.5px solid rgba(255, 255, 255, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 900;
+      box-shadow: 0 6px 20px var(--brand-glow);
     }
+    .monogram-b { color: #FFF; }
+    .monogram-r { color: var(--brand); display: inline-block; transform: scaleX(-1); }
+    .brand-wordmark {
+      font-size: 1.25rem;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      color: #FFF;
+    }
+    .brand-wordmark .accent-r {
+      color: var(--brand);
+      display: inline-block;
+      transform: scaleX(-1);
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .nav-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 10px;
+      transition: all 0.2s;
+    }
+    .nav-link:hover {
+      color: #FFF;
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .btn-app {
+      background: linear-gradient(135deg, var(--brand), #D91B48);
+      color: #FFF;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 800;
+      padding: 8px 16px;
+      border-radius: 12px;
+      box-shadow: 0 4px 16px var(--brand-glow);
+      transition: all 0.2s;
+    }
+    .btn-app:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(255, 56, 92, 0.5);
+    }
+
+    /* Container */
+    .container {
+      width: 100%;
+      max-width: 900px;
+      background: var(--card);
+      backdrop-filter: blur(25px);
+      -webkit-backdrop-filter: blur(25px);
+      border: 1px solid var(--card-border);
+      border-radius: 28px;
+      padding: 46px 42px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7);
+    }
+
+    /* Header */
+    .header-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #FBBF24;
+      padding: 6px 16px;
+      border-radius: 30px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+    h1 {
+      font-size: 2.4rem;
+      font-weight: 900;
+      letter-spacing: -0.8px;
+      color: #FFF;
+      margin-bottom: 12px;
+      line-height: 1.25;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 1.05rem;
+      margin-bottom: 24px;
+      line-height: 1.6;
+    }
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding: 12px 18px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 14px;
+      margin-bottom: 34px;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+    .meta-bar strong {
+      color: #FFF;
+    }
+
+    /* Jump Pills */
+    .jump-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 38px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--card-border);
+    }
+    .pill {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #CBD5E1;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    .pill:hover {
+      background: rgba(255, 56, 92, 0.15);
+      border-color: rgba(255, 56, 92, 0.4);
+      color: #FFF;
+    }
+
+    /* Section Styles */
+    .section-card {
+      margin-bottom: 34px;
+      padding-bottom: 28px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .section-card:last-of-type {
+      border-bottom: none;
+      margin-bottom: 20px;
+      padding-bottom: 0;
+    }
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .section-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+    }
+    h2 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #FFF;
+      letter-spacing: -0.3px;
+    }
+    p {
+      color: #CBD5E1;
+      font-size: 0.98rem;
+      line-height: 1.7;
+      margin-bottom: 16px;
+    }
+    ul {
+      margin: 12px 0 20px 20px;
+      color: #CBD5E1;
+    }
+    li {
+      margin-bottom: 10px;
+      font-size: 0.96rem;
+      line-height: 1.6;
+    }
+    li strong {
+      color: #FFF;
+    }
+
+    /* Alert / Callout Box */
+    .alert-box {
+      border-radius: 18px;
+      padding: 22px 24px;
+      margin: 18px 0;
+    }
+    .alert-box.danger {
+      background: rgba(239, 68, 68, 0.08);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+    .alert-box.gold {
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+    .alert-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .alert-box.danger .alert-title { color: #FCA5A5; }
+    .alert-box.gold .alert-title { color: #FCD34D; }
+
+    /* Action CTA Box */
+    .action-box {
+      text-align: center;
+      padding: 34px 24px;
+      background: rgba(18, 22, 38, 0.55);
+      border: 1px dashed rgba(255, 255, 255, 0.15);
+      border-radius: 22px;
+      margin-top: 36px;
+    }
+    .action-box h3 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #FFF;
+      margin-bottom: 8px;
+    }
+    .action-box p {
+      color: var(--muted);
+      font-size: 0.94rem;
+      margin-bottom: 22px;
+    }
+    .btn-contact {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, var(--brand), #D91B48);
+      color: #FFF;
+      text-decoration: none;
+      padding: 12px 26px;
+      border-radius: 25px;
+      font-weight: 800;
+      font-size: 0.96rem;
+      box-shadow: 0 8px 24px var(--brand-glow);
+      transition: all 0.2s;
+    }
+    .btn-contact:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 30px rgba(255, 56, 92, 0.55);
+    }
+
+    /* Footer */
     .footer {
       margin-top: 40px;
-      padding-top: 20px;
-      border-top: 1px solid var(--border);
-      font-size: 0.85rem;
-      text-align: center;
+      padding-top: 28px;
+      border-top: 1px solid var(--card-border);
       color: var(--muted);
+      font-size: 0.88rem;
+      text-align: center;
+      line-height: 1.8;
+    }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 14px;
+    }
+    .footer-links a {
+      color: var(--dim);
+      text-decoration: none;
+      font-weight: 600;
+      transition: color 0.2s;
+    }
+    .footer-links a:hover {
+      color: var(--brand);
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: 30px 20px;
+      }
+      h1 {
+        font-size: 1.85rem;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>Terms of Service & EULA</h1>
-    <div class="badge">Last Updated: October 2026</div>
 
-    <p>Welcome to <strong>Blunderr Dating</strong>. By creating an account or using our mobile application, website, or services, you agree to be bound by these Terms of Service and End User License Agreement ("EULA").</p>
-
-    <h2>1. Age Requirement (Strictly 18+)</h2>
-    <p>You must be at least 18 years of age to create an account or use Blunderr Dating. By using the app, you confirm that you have full legal capacity to enter into this agreement.</p>
-
-    <h2>2. Code of Conduct & Zero Tolerance Policy</h2>
-    <p>Blunderr Dating enforces a zero-tolerance policy against objectionable content, abuse, and harassment (Apple Guideline 1.2). You agree NOT to:</p>
-    <ul>
-      <li>Upload explicit nude imagery, hate speech, violent content, or non-consensual media.</li>
-      <li>Harass, stalk, intimidate, scam, or solicit money from other users.</li>
-      <li>Impersonate any person or publish false identity details.</li>
-      <li>Use the service for commercial escort services, prostitution, or commercial promotion.</li>
-    </ul>
-    <p>Violation of these rules will result in immediate permanent account suspension and device banning without refund.</p>
-
-    <h2>3. Reporting & Moderation</h2>
-    <p>Every profile, chat, and photo includes reporting features. Our safety team acts on reports within <strong>24 hours</strong>. Content or profiles found violating our guidelines will be permanently removed.</p>
-
-    <h2>4. In-App Purchases & Subscriptions</h2>
-    <ul>
-      <li>Virtual coins, VIP Passes, and Super Likes are consumable digital items.</li>
-      <li>Subscriptions auto-renew unless cancelled at least 24 hours before the end of the billing period via App Store or Play Store settings.</li>
-      <li>Refunds are governed by Apple App Store and Google Play Store policies.</li>
-    </ul>
-
-    <h2>5. Limitation of Liability</h2>
-    <p>Blunderr Dating provides an online matching service. We do not conduct criminal background checks on all users. You are solely responsible for your interactions with other users, both online and offline. Blunderr is not liable for any personal injury, emotional distress, or financial loss resulting from user interactions.</p>
-
-    <h2>6. Contact Us & Jurisdiction</h2>
-    <p>For legal inquiries, grievance redressal, or customer support, contact us at <a href="mailto:admin@blunderr.in">admin@blunderr.in</a>.</p>
-    <p><strong>Operating Jurisdiction:</strong> New Delhi, India.</p>
-
-    <div class="footer">
-      &copy; 2026 Blunderr Dating. All rights reserved. | <a href="/privacy">Privacy Policy</a> | <a href="/delete-account">Delete Account</a>
+  <!-- Top Navigation Bar -->
+  <nav class="nav-bar">
+    <a href="/" class="brand-logo">
+      <div class="logo-monogram">
+        <span class="monogram-b">B</span><span class="monogram-r">R</span>
+      </div>
+      <div class="brand-wordmark">BLUNDER<span class="accent-r">R</span></div>
+    </a>
+    <div class="nav-actions">
+      <a href="/" class="nav-link">← Back to Home</a>
+      <a href="/webview/" class="btn-app">⚡ Open Web App</a>
     </div>
-  </div>
+  </nav>
+
+  <!-- Main Container -->
+  <main class="container">
+    <div class="header-badge">
+      <span>📜</span> Terms of Service & End User License Agreement (EULA)
+    </div>
+    <h1>Terms of Service</h1>
+    <p class="subtitle">By accessing or using BlunderR, you agree to be bound by these Terms of Service. Please review our community integrity rules, billing covenants, and dispute resolution guidelines.</p>
+
+    <div class="meta-bar">
+      <div><strong>Operator:</strong> Bharat Generic Enterprises</div>
+      <div><strong>Brand:</strong> BlunderR (BLUNDERЯ)</div>
+      <div><strong>Effective:</strong> November 2026</div>
+      <div><strong>Legal Inquiries:</strong> <a href="mailto:support@blunderr.in" style="color:var(--brand); text-decoration:none;">support@blunderr.in</a></div>
+    </div>
+
+    <!-- Quick Jump Navigation Pills -->
+    <div class="jump-pills">
+      <a href="#age" class="pill">1. Age Requirement (18+)</a>
+      <a href="#conduct" class="pill">2. Zero-Tolerance Conduct</a>
+      <a href="#verification" class="pill">3. Verification & Biometrics</a>
+      <a href="#billing" class="pill">4. In-App Subscriptions</a>
+      <a href="#meetups" class="pill">5. 72h Real Dates & Safety</a>
+      <a href="#liability" class="pill">6. Limitation of Liability</a>
+      <a href="#jurisdiction" class="pill">7. Governing Law (New Delhi)</a>
+    </div>
+
+    <!-- Section 1 -->
+    <section id="age" class="section-card">
+      <div class="section-header">
+        <div class="section-icon">🔞</div>
+        <h2>1. Strict Age Requirement (18+ Exclusively)</h2>
+      </div>
+      <p>BlunderR is engineered exclusively for consenting adults aged <strong>18 years or older</strong>. By signing up, you explicitly warrant that you possess full legal capacity under Indian and local law to enter into this contract.</p>
+      <div class="alert-box danger">
+        <div class="alert-title">
+          <span>🚨</span> Minor Protection & Immediate Termination
+        </div>
+        <p style="margin-bottom:0; font-size:0.92rem; color:#FCA5A5;">
+          Underage accounts are strictly prohibited. Any profile found to be created or operated by a minor will be terminated immediately, and the hardware device will be permanently blocked from future access.
+        </p>
+      </div>
+    </section>
+
+    <!-- Section 2 -->
+    <section id="conduct" class="section-card">
+      <div class="section-header">
+        <div class="section-icon">⚖️</div>
+        <h2>2. Community Code of Conduct & Zero-Tolerance Policy</h2>
+      </div>
+      <p>BlunderR strictly complies with Apple App Store Review Guideline 1.2 and Google Play UGC policies. You agree that you will NOT under any circumstances:</p>
+      <ul>
+        <li><strong>Upload Explicit Nudity or Sexual Media:</strong> Dissemination of pornographic, sexually graphic, or non-consensual media is grounds for immediate lifetime banning.</li>
+        <li><strong>Catfish, Impersonate, or Misrepresent:</strong> You must not use stolen photos, celebrity portraits, AI-generated synthetic replicas, or deceitful bios.</li>
+        <li><strong>Harass, Stalk, or Threaten:</strong> Any abusive language, hate speech, religious or caste provocation, blackmail, or stalking will trigger police escalation.</li>
+        <li><strong>Commercial Exploitation & Prostitution:</strong> Offering or soliciting escort services, prostitution, MLM promotions, or commercial transactions is strictly prohibited.</li>
+        <li><strong>Financial Fraud:</strong> Soliciting money, gift cards, bank transfers, or crypto from other members is illegal and immediately banned.</li>
+      </ul>
+    </section>
+
+    <!-- Section 3 -->
+    <section id="verification" class="section-card">
+      <div class="section-header">
+        <div class="section-icon">🛡️</div>
+        <h2>3. 3D Biometric Liveness & Authenticity Covenant</h2>
+      </div>
+      <p>To preserve our 100% verified status, you grant BlunderR the limited right to verify your identity via our automated 3D Biometric Liveness camera check. You warrant that all photos uploaded represent your authentic, current physical appearance.</p>
+    </section>
+
+    <!-- Section 4 -->
+    <section id="billing" class="section-card">
+      <div class="section-header">
+        <div class="section-icon">💎</div>
+        <h2>4. In-App Purchases, VIP Passes & Billing Terms</h2>
+      </div>
+      <p>BlunderR provides premium optional enhancements, including VIP Passes, Super Likes, and Travel Boosts:</p>
+      <ul>
+        <li><strong>Consumable Items:</strong> Super Likes and Travel Boosts are consumed upon use and are non-refundable once activated.</li>
+        <li><strong>Auto-Renewing Subscriptions:</strong> Subscriptions automatically renew at the end of each billing cycle unless cancelled at least 24 hours prior via your Apple App Store or Google Play account management settings.</li>
+        <li><strong>Refunds:</strong> All payments processed through the Apple App Store or Google Play Store are subject to the respective store’s statutory refund policies.</li>
+      </ul>
+    </section>
+
+    <!-- Section 5 -->
+    <section id="meetups" class="section-card">
+      <div class="section-header">
+        <div class="section-icon">⏳</div>
+        <h2>5. 72-Hour Real Date Countdown & Offline Safety</h2>
+      </div>
+      <p>BlunderR is created to combat infinite ghosting through our signature 72-hour meetup timer. When meeting matches offline in the real world:</p>
+      <ul>
+        <li>Always arrange your initial meetings in public venues (such as our verified Safe Date partner spots).</li>
+        <li>Inform a trusted friend or family member of your date plans.</li>
+        <li>Arrange your own independent transportation.</li>
+        <li>Never disclose sensitive financial information, banking credentials, or residential pin codes.</li>
+      </ul>
+    </section>
+
+    <!-- Section 6 -->
+    <section id="liability" class="section-card">
+      <div class="section-header">
+        <div class="section-icon">📑</div>
+        <h2>6. Disclaimers & Limitation of Liability</h2>
+      </div>
+      <p>While BlunderR deploys advanced anti-spoofing biometrics and proactive AI moderation, you acknowledge that no online service can guarantee 100% offline predictability. You are solely responsible for your interactions with other users.</p>
+      <p>To the maximum extent permitted by applicable Indian law, Bharat Generic Enterprises and its officers shall not be liable for any indirect, incidental, punitive, or consequential damages arising from user interactions.</p>
+    </section>
+
+    <!-- Section 7 -->
+    <section id="jurisdiction" class="section-card">
+      <div class="section-header">
+        <div class="section-icon">🏛️</div>
+        <h2>7. Governing Law & Dispute Resolution</h2>
+      </div>
+      <p>These Terms of Service are governed by and construed in accordance with the laws of the Republic of India. In the event of any legal dispute or claim arising out of your use of BlunderR, both parties agree to submit to the exclusive jurisdiction of the competent courts situated in <strong>New Delhi, India</strong>.</p>
+    </section>
+
+    <!-- Action CTA Box -->
+    <div class="action-box">
+      <h3>Questions About Our Terms?</h3>
+      <p>Our legal and compliance team is available to address any inquiries regarding our Terms of Service.</p>
+      <a href="mailto:support@blunderr.in?subject=Terms%20of%20Service%20Inquiry" class="btn-contact">
+        <span>✉️ Contact Legal Team</span> ➔
+      </a>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div>&copy; 2026 Bharat Generic Enterprises. Brand: <strong>BlunderR</strong>. All rights reserved.</div>
+      <div>Operating Jurisdiction: <strong>New Delhi, India</strong> • GSTIN: <span style="font-family:'JetBrains Mono',monospace;">23CUMPP9905P2ZP</span></div>
+      <div class="footer-links">
+        <a href="/">Home</a>
+        <a href="/contact">Contact & Grievance</a>
+        <a href="/safety">Trust & Safety</a>
+        <a href="/child-safety">Child Safety</a>
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/delete-account">Delete Account</a>
+      </div>
+    </footer>
+  </main>
+
 </body>
 </html>

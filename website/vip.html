@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>BlunderR VIP Store — Exclusive Web Passes & Micro-Sachets</title>
-  <meta name="description" content="Unlock BlunderR VIP passes, Weekend Dating Passes, Super Sparks, and Profile Boosts at exclusive web-discounted prices. Instant 1-tap UPI activation to verified SBI account.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BlunderR VIP Passes &amp; Dating Sachets | Official Store</title>
+  <meta name="description" content="Unlock BlunderR VIP passes, Weekend Dating Passes, and Super Sparks at exclusive web prices. Instant 1-tap UPI activation to verified business account.">
   <link rel="canonical" href="https://blunderr.in/vip">
 
   <!-- Favicons -->
@@ -285,6 +285,42 @@
     .step-title {
       font-size: 18px;
       font-weight: 700;
+    }
+
+    .account-type-tabs {
+      display: inline-flex;
+      background: rgba(10, 11, 16, 0.85);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-sm);
+      padding: 4px;
+      gap: 4px;
+      margin-bottom: 14px;
+    }
+
+    .account-tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .account-tab-btn:hover {
+      color: #fff;
+    }
+
+    .account-tab-btn.active {
+      background: rgba(255, 43, 102, 0.15);
+      border: 1px solid rgba(255, 43, 102, 0.35);
+      color: #FF758C;
+      box-shadow: 0 2px 8px rgba(255, 43, 102, 0.2);
     }
 
     .phone-row {
@@ -788,6 +824,52 @@
     }
 
     /* Manual UTR Accordion */
+    .confirm-paid-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #10B981, #059669);
+      color: #fff;
+      border: none;
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 18px rgba(16, 185, 129, 0.35);
+      margin: 16px 0 12px;
+      transition: all 0.2s ease;
+    }
+
+    .confirm-paid-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 24px rgba(16, 185, 129, 0.5);
+    }
+
+    .confirm-paid-btn:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    .app-return-alert {
+      display: none;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-size: 13px;
+      color: #A7F3D0;
+      text-align: center;
+      margin-bottom: 14px;
+      line-height: 1.4;
+    }
+
+    .app-return-alert.active {
+      display: block;
+    }
+
     .manual-utr-toggle {
       background: transparent;
       border: none;
@@ -915,18 +997,28 @@
       <p>Activate passes instantly with 1-tap UPI via Google Pay, PhonePe, Paytm, or BHIM.</p>
     </section>
 
-    <!-- STEP 1: Phone Account Lookup -->
+    <!-- STEP 1: Account Lookup (Mobile or Email) -->
     <section class="step-card">
       <div class="step-header">
         <div class="step-num">1</div>
-        <div class="step-title">Enter your BLUNDER<span class="flip-r">R</span> Registered Mobile Number</div>
+        <div class="step-title">Enter your BLUNDER<span class="flip-r">R</span> Registered Mobile or Email</div>
       </div>
+
+      <div class="account-type-tabs">
+        <button type="button" class="account-tab-btn active" id="tabMobile" onclick="switchAccountType('mobile')">
+          📱 Mobile Number
+        </button>
+        <button type="button" class="account-tab-btn" id="tabEmail" onclick="switchAccountType('email')">
+          ✉️ Email Address
+        </button>
+      </div>
+
       <div class="phone-row">
         <div class="phone-input-wrap">
-          <div class="phone-prefix">🇮🇳 +91</div>
-          <input type="tel" id="userPhone" class="phone-input" placeholder="Enter 10-digit mobile number" maxlength="10" value="" autofocus>
+          <div class="phone-prefix" id="accountPrefix">🇮🇳 +91</div>
+          <input type="tel" id="userAccountInput" class="phone-input" placeholder="Enter 10-digit mobile number" maxlength="10" value="" autofocus oninput="handleAccountInput(this.value)" onkeydown="if(event.key==='Enter')verifyAccount()">
         </div>
-        <button class="verify-btn" onclick="verifyPhoneNumber()">Verify Profile →</button>
+        <button class="verify-btn" onclick="verifyAccount()">Verify Account →</button>
       </div>
 
       <div id="profileChip" class="profile-chip">
@@ -934,7 +1026,7 @@
         <div class="profile-info">
           <div class="profile-name">
             <span id="profileDisplayName">Recognized Member</span>
-            <span class="profile-verified-badge">✓ 3D Face Verified</span>
+            <span class="profile-verified-badge" id="profileBadge">✓ 3D Face Verified</span>
           </div>
           <div id="profileDetails" class="profile-sub">Account active • Ready for VIP upgrade</div>
         </div>
@@ -1086,6 +1178,18 @@
     </div>
 
     <div class="sachets-grid">
+      <!-- 0. ₹1 Flash Trial Super Spark -->
+      <div class="sachet-card" style="position: relative; border: 1px solid rgba(233, 64, 87, 0.4); background: linear-gradient(135deg, rgba(233, 64, 87, 0.1), rgba(18, 19, 24, 0.95));" onclick="startCheckout('SUPER_SPARK_1', '1 Super Spark (₹1 Trial)', 1, 19, 'No Expiry')">
+        <div style="position: absolute; top: 10px; right: 10px; background: #E94057; color: #fff; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; letter-spacing: 0.5px;">⚡ ₹1 FLASH TRIAL</div>
+        <div class="sachet-icon">⚡</div>
+        <div class="sachet-title">1 Super Spark (Super Like)</div>
+        <div class="sachet-desc">Instant 1 Super Like. Pin your profile right at the top of feeds with 3x reply rate.</div>
+        <div class="sachet-price-btn">
+          <span>₹1 <s style="color:#9CA3AF;font-size:11px;">₹19</s></span>
+          <span>Unlock →</span>
+        </div>
+      </div>
+
       <!-- 1. Super Spark -->
       <div class="sachet-card" onclick="startCheckout('SUPER_SPARK_19', '1 Super Spark', 19, 29, 'No Expiry')">
         <div class="sachet-icon">⚡</div>
@@ -1169,8 +1273,13 @@
           <p id="modalRecipient" style="font-size: 13px; color: var(--text-muted);">Crediting to account: <b id="modalPhoneText">+91 ----------</b></p>
         </div>
 
+        <!-- App Return Banner (detected when user returns to tab) -->
+        <div id="appReturnAlert" class="app-return-alert">
+          ✨ Welcome back! Tap below to verify your payment and unlock perks instantly.
+        </div>
+
         <!-- Mobile 1-Tap UPI Intent Button -->
-        <a id="mobileUpiBtn" href="#" class="upi-direct-btn">
+        <a id="mobileUpiBtn" href="#" class="upi-direct-btn" onclick="markUpiAppOpened()">
           ⚡ Pay via UPI (GPay / PhonePe / Paytm / BHIM)
         </a>
 
@@ -1180,18 +1289,23 @@
             <img id="orderQrImg" src="" alt="Dynamic SBI UPI QR Code">
           </div>
           <div class="upi-id-copy-box">
-            <span id="orderVpaText" class="upi-id-text">yb.8120969849@sbi</span>
+            <span id="orderVpaText" class="upi-id-text">Bharatgenericenterprises@ybl</span>
             <button class="copy-pill-btn" onclick="copyUpiId()">Copy UPI ID</button>
           </div>
         </div>
 
+        <!-- PRIMARY CONFIRMATION ACTION BUTTON -->
+        <button id="confirmPaidBtn" class="confirm-paid-btn" onclick="confirmPaymentNow()">
+          ✅ I Have Paid (Confirm & Unlock Perks)
+        </button>
+
         <div class="polling-indicator">
           <div class="pulse-dot"></div>
-          <span id="pollingStatusText">Waiting for UPI payment confirmation...</span>
+          <span id="pollingStatusText">Checking payment status automatically...</span>
         </div>
 
         <!-- Manual UTR Entry Fallback -->
-        <button class="manual-utr-toggle" onclick="toggleUtrBox()">Paid manually? Enter 12-digit UTR reference</button>
+        <button class="manual-utr-toggle" onclick="toggleUtrBox()">Have 12-digit UTR reference? Enter here</button>
         <div id="manualUtrBox" class="manual-utr-box">
           <input type="text" id="manualUtrInput" class="utr-input" placeholder="e.g. 412389102938 (12 digits)" maxlength="16">
           <button class="utr-submit-btn" onclick="submitManualUtr()">Confirm Payment with UTR</button>
@@ -1206,10 +1320,11 @@
       <div id="successView" class="success-view">
         <div class="success-icon">🎉</div>
         <div class="success-title">Payment Confirmed!</div>
-        <p id="successMessage" style="color: var(--text-muted); font-size: 15px; margin-bottom: 24px;">
+        <p id="successMessage" style="color: var(--text-muted); font-size: 15px; margin-bottom: 20px;">
           Your plan has been unlocked. All perks and features are now live on your BLUNDER<span class="flip-r">R</span> account.
         </p>
-        <button class="verify-btn" style="width: 100%;" onclick="window.location.href='/webview'">Open BLUNDER<span class="flip-r">R</span> Web App →</button>
+        <button class="verify-btn" style="width: 100%; margin-bottom: 10px;" onclick="goToSuccessPage()">View Active Plans & Unlocked Perks →</button>
+        <p style="font-size: 12px; color: var(--text-sub);">Redirecting to your active plans dashboard in a moment...</p>
       </div>
     </div>
   </div>
@@ -1219,9 +1334,9 @@
     <p>© 2026 <b>BLUNDER<span class="flip-r">R</span> Dating</b>. All rights reserved.</p>
     <p>Operated by <b>Bharat Generic Enterprises</b> • 256-bit Bank Grade Security</p>
     <div style="margin-top: 12px;">
-      <a href="/terms.html">Terms of Use (EULA)</a> •
-      <a href="/privacy.html">Privacy Policy</a> •
-      <a href="/safety.html">Safety Rules</a> •
+      <a href="/terms">Terms of Use (EULA)</a> •
+      <a href="/privacy">Privacy Policy</a> •
+      <a href="/safety">Safety Rules</a> •
       <a href="/">Back to Home</a>
     </div>
   </footer>
@@ -1264,71 +1379,188 @@
 
     const API_BASE = window.location.origin.includes('localhost') ? 'http://localhost:8080' : 'https://api.blunderr.in';
     let verifiedUserId = null;
+    let verifiedAccount = null;
     let verifiedPhone = null;
+    let verifiedEmail = null;
+    let currentAccountType = 'mobile'; // 'mobile' | 'email'
     let currentOrderId = null;
+    let currentSku = null;
+    let currentPlanTitle = null;
     let pollInterval = null;
+    let upiAppOpened = false;
 
-    // Check query param for phone or uid (e.g. /vip?phone=9876543210)
-    window.addEventListener('DOMContentLoaded', () => {
-      const params = new URLSearchParams(window.location.search);
-      const phoneParam = params.get('phone');
-      if (phoneParam) {
-        document.getElementById('userPhone').value = phoneParam.replace('+91', '').trim();
-        verifyPhoneNumber();
+    function switchAccountType(type) {
+      currentAccountType = type;
+      const tabMobile = document.getElementById('tabMobile');
+      const tabEmail = document.getElementById('tabEmail');
+      const prefix = document.getElementById('accountPrefix');
+      const input = document.getElementById('userAccountInput');
+
+      if (type === 'mobile') {
+        tabMobile.classList.add('active');
+        tabEmail.classList.remove('active');
+        prefix.innerHTML = '🇮🇳 +91';
+        input.type = 'tel';
+        input.placeholder = 'Enter 10-digit mobile number';
+        input.maxLength = 10;
+        input.value = verifiedPhone ? verifiedPhone.replace('+91', '') : '';
+      } else {
+        tabEmail.classList.add('active');
+        tabMobile.classList.remove('active');
+        prefix.innerHTML = '✉️';
+        input.type = 'email';
+        input.placeholder = 'Enter registered email (e.g. name@gmail.com)';
+        input.removeAttribute('maxLength');
+        input.value = verifiedEmail || (verifiedAccount && verifiedAccount.includes('@') ? verifiedAccount : '');
+      }
+      input.focus();
+    }
+
+    function handleAccountInput(val) {
+      if (val && val.includes('@') && currentAccountType !== 'email') {
+        switchAccountType('email');
+        document.getElementById('userAccountInput').value = val;
+      }
+    }
+
+    function markUpiAppOpened() {
+      upiAppOpened = true;
+    }
+
+    // Auto-detect when user returns from UPI app (GPay/PhonePe/Paytm)
+    window.addEventListener('focus', onReturnToWindow);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        onReturnToWindow();
       }
     });
 
-    async function verifyPhoneNumber() {
-      const raw = document.getElementById('userPhone').value.trim();
-      const cleaned = raw.replace(/[^0-9]/g, '');
-      if (cleaned.length < 10) {
-        alert('Please enter a valid 10-digit mobile number.');
+    function onReturnToWindow() {
+      const modal = document.getElementById('checkoutModal');
+      if (modal && modal.classList.contains('active') && upiAppOpened) {
+        const returnAlert = document.getElementById('appReturnAlert');
+        if (returnAlert) returnAlert.classList.add('active');
+        const confirmBtn = document.getElementById('confirmPaidBtn');
+        if (confirmBtn) {
+          confirmBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+    }
+
+    // Check query params on load (e.g. /vip?phone=9876543210 or /vip?email=user@gmail.com)
+    window.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const emailParam = params.get('email');
+      const phoneParam = params.get('phone');
+      const accountParam = params.get('account');
+
+      if (emailParam) {
+        switchAccountType('email');
+        document.getElementById('userAccountInput').value = emailParam.trim();
+        verifyAccount();
+      } else if (phoneParam) {
+        switchAccountType('mobile');
+        document.getElementById('userAccountInput').value = phoneParam.replace('+91', '').trim();
+        verifyAccount();
+      } else if (accountParam) {
+        if (accountParam.includes('@')) {
+          switchAccountType('email');
+          document.getElementById('userAccountInput').value = accountParam.trim();
+        } else {
+          switchAccountType('mobile');
+          document.getElementById('userAccountInput').value = accountParam.replace('+91', '').trim();
+        }
+        verifyAccount();
+      }
+    });
+
+    async function verifyAccount() {
+      const input = document.getElementById('userAccountInput');
+      const raw = input.value.trim();
+      if (!raw) {
+        alert(currentAccountType === 'email' ? 'Please enter your registered email address.' : 'Please enter your 10-digit mobile number.');
+        input.focus();
         return;
       }
 
-      const formatted = cleaned.length === 10 ? '+91' + cleaned : '+' + cleaned;
-      verifiedPhone = formatted;
+      let isEmail = currentAccountType === 'email' || raw.includes('@');
+      let queryParam = '';
+
+      if (isEmail) {
+        if (!raw.includes('@') || !raw.includes('.')) {
+          alert('Please enter a valid email address (e.g. name@gmail.com).');
+          input.focus();
+          return;
+        }
+        verifiedEmail = raw.toLowerCase();
+        verifiedAccount = verifiedEmail;
+        queryParam = `email=${encodeURIComponent(verifiedEmail)}`;
+      } else {
+        const cleaned = raw.replace(/[^0-9]/g, '');
+        if (cleaned.length < 10) {
+          alert('Please enter a valid 10-digit mobile number.');
+          input.focus();
+          return;
+        }
+        verifiedPhone = cleaned.length === 10 ? '+91' + cleaned : '+' + cleaned;
+        verifiedAccount = verifiedPhone;
+        queryParam = `phone=${encodeURIComponent(verifiedPhone)}`;
+      }
 
       try {
-        const res = await fetch(`${API_BASE}/v1/payments/web/lookup-phone?phone=${encodeURIComponent(formatted)}`);
+        const res = await fetch(`${API_BASE}/v1/payments/web/lookup-phone?${queryParam}`);
         const data = await res.json();
 
         if (data.found) {
           verifiedUserId = data.userId;
+          if (data.phone) verifiedPhone = data.phone;
+          if (data.email) verifiedEmail = data.email;
           document.getElementById('profileDisplayName').innerText = data.displayName || 'BlunderR Member';
           if (data.photo) {
             document.getElementById('profileAvatar').src = data.photo;
           }
-          const passStatus = data.hasActivePass ? 'VIP Pass Active' : 'Free Plan (Ready for Upgrade)';
-          document.getElementById('profileDetails').innerText = `${data.city || 'India'} • ${passStatus}`;
+          const passStatus = data.hasActivePass ? '👑 VIP Pass Active' : 'Free Plan (Ready for Upgrade)';
+          const creditTarget = data.email || data.phone || verifiedAccount;
+          document.getElementById('profileDetails').innerText = `${data.city || 'India'} • ${passStatus} • Crediting to: ${creditTarget}`;
           document.getElementById('profileChip').classList.add('active');
         } else {
-          document.getElementById('profileDisplayName').innerText = formatted;
-          document.getElementById('profileDetails').innerText = 'New account — benefits will be linked to this number';
+          document.getElementById('profileDisplayName').innerText = verifiedAccount;
+          document.getElementById('profileDetails').innerText = `New account — VIP benefits will be linked to ${verifiedAccount}`;
           document.getElementById('profileChip').classList.add('active');
         }
       } catch (e) {
-        document.getElementById('profileDisplayName').innerText = formatted;
-        document.getElementById('profileDetails').innerText = 'Ready for instant VIP upgrade';
+        document.getElementById('profileDisplayName').innerText = verifiedAccount;
+        document.getElementById('profileDetails').innerText = `Ready for instant VIP upgrade • ${verifiedAccount}`;
         document.getElementById('profileChip').classList.add('active');
       }
     }
 
     async function startCheckout(sku, title, priceInr, slashPrice, duration) {
-      if (!verifiedPhone) {
-        const raw = document.getElementById('userPhone').value.trim();
-        if (raw.length >= 10) {
-          await verifyPhoneNumber();
+      if (!verifiedAccount) {
+        const raw = document.getElementById('userAccountInput').value.trim();
+        if (raw.length >= 5) {
+          await verifyAccount();
         } else {
-          alert('Please enter your 10-digit BlunderR phone number in Step 1 first.');
-          document.getElementById('userPhone').focus();
+          alert('Please enter your BlunderR registered Mobile number or Email in Step 1 first.');
+          document.getElementById('userAccountInput').focus();
           return;
         }
       }
 
+      upiAppOpened = false;
+      currentSku = sku;
+      currentPlanTitle = title;
+      const returnAlert = document.getElementById('appReturnAlert');
+      if (returnAlert) returnAlert.classList.remove('active');
+      const confirmBtn = document.getElementById('confirmPaidBtn');
+      if (confirmBtn) {
+        confirmBtn.disabled = false;
+        confirmBtn.innerHTML = '✅ I Have Paid (Confirm & Unlock Perks)';
+      }
+
       document.getElementById('modalPlanTitle').innerText = title;
       document.getElementById('modalAmount').innerText = `₹${priceInr}`;
-      document.getElementById('modalPhoneText').innerText = verifiedPhone;
+      document.getElementById('modalPhoneText').innerText = verifiedAccount;
 
       document.getElementById('checkoutContent').style.display = 'block';
       document.getElementById('successView').classList.remove('active');
@@ -1340,6 +1572,8 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             phone: verifiedPhone,
+            email: verifiedEmail,
+            account: verifiedAccount,
             userId: verifiedUserId,
             sku: sku
           })
@@ -1349,7 +1583,7 @@
         currentOrderId = order.orderId;
 
         // Set UPI Intent URL
-        const upiUrl = order.upiIntentUrl || `upi://pay?pa=yb.8120969849@sbi&pn=Bharat%20Generic%20Enterprises&mc=5734&am=${priceInr}&cu=INR&tn=BlunderR%20VIP&tr=${currentOrderId}`;
+        const upiUrl = order.upiIntentUrl || `upi://pay?pa=Bharatgenericenterprises@ybl&pn=Bharat%20Generic%20Enterprises&mc=5734&am=${priceInr}&cu=INR&tn=BlunderR%20VIP&tr=${currentOrderId}`;
         document.getElementById('mobileUpiBtn').href = upiUrl;
 
         // Set QR image
@@ -1379,10 +1613,29 @@
       }, 2500);
     }
 
-    function showSuccess() {
+    function showSuccess(customMsg) {
       if (pollInterval) clearInterval(pollInterval);
       document.getElementById('checkoutContent').style.display = 'none';
+      if (customMsg) {
+        document.getElementById('successMessage').innerText = customMsg;
+      }
       document.getElementById('successView').classList.add('active');
+
+      // Automatically redirect to dedicated success page showing active plans!
+      setTimeout(() => {
+        goToSuccessPage();
+      }, 1200);
+    }
+
+    function goToSuccessPage() {
+      const params = new URLSearchParams();
+      if (currentOrderId) params.set('orderId', currentOrderId);
+      if (verifiedPhone) params.set('phone', verifiedPhone);
+      if (verifiedEmail) params.set('email', verifiedEmail);
+      if (verifiedAccount) params.set('account', verifiedAccount);
+      if (currentSku) params.set('sku', currentSku);
+      if (currentPlanTitle) params.set('title', currentPlanTitle);
+      window.location.href = `/success.html?${params.toString()}`;
     }
 
     function closeCheckout() {
@@ -1402,6 +1655,65 @@
       box.classList.toggle('open');
     }
 
+    async function confirmPaymentNow() {
+      if (!currentOrderId) {
+        alert('Payment session expired or not initialized. Please select your plan again.');
+        return;
+      }
+      const btn = document.getElementById('confirmPaidBtn');
+      const originalText = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '⏳ Verifying transfer with bank...';
+
+      try {
+        const res = await fetch(`${API_BASE}/v1/payments/web/confirm-order`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            orderId: currentOrderId,
+            phone: verifiedPhone,
+            email: verifiedEmail,
+            account: verifiedAccount
+          })
+        });
+
+        const data = await res.json();
+        if (data.status === 'success' || res.ok) {
+          showSuccess();
+          return;
+        } else {
+          // Fallback: check status endpoint
+          const checkRes = await fetch(`${API_BASE}/v1/payments/web/order-status/${currentOrderId}`);
+          if (checkRes.ok) {
+            const checkData = await checkRes.json();
+            if (checkData.status === 'CAPTURED' || checkData.status === 'SUCCESS') {
+              showSuccess();
+              return;
+            }
+          }
+          alert(data.message || 'Payment not detected yet. If money was deducted, enter your 12-digit UTR below.');
+          toggleUtrBox();
+          btn.disabled = false;
+          btn.innerHTML = originalText;
+        }
+      } catch (err) {
+        console.error('Confirm error', err);
+        try {
+          const checkRes = await fetch(`${API_BASE}/v1/payments/web/order-status/${currentOrderId}`);
+          if (checkRes.ok) {
+            const checkData = await checkRes.json();
+            if (checkData.status === 'CAPTURED' || checkData.status === 'SUCCESS') {
+              showSuccess();
+              return;
+            }
+          }
+        } catch (e) {}
+        btn.disabled = false;
+        btn.innerHTML = originalText;
+        alert('Network glitch while verifying. Please check your internet connection or enter UTR.');
+      }
+    }
+
     async function submitManualUtr() {
       const utr = document.getElementById('manualUtrInput').value.trim();
       if (!utr || utr.length < 6) {
@@ -1416,14 +1728,16 @@
           body: JSON.stringify({
             orderId: currentOrderId,
             utr: utr,
-            phone: verifiedPhone
+            phone: verifiedPhone,
+            email: verifiedEmail,
+            account: verifiedAccount
           })
         });
 
         if (res.ok) {
           showSuccess();
         } else {
-          alert('Could not verify UTR. Please ensure payment was transferred to yb.8120969849@sbi.');
+          alert('Could not verify UTR. Please ensure payment was transferred to Bharatgenericenterprises@ybl.');
         }
       } catch (e) {
         alert('Network error confirming UTR.');
