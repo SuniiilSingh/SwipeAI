@@ -14,7 +14,13 @@ public class CallingDto {
     @AllArgsConstructor
     public static class VirtualChaiSessionRequest {
         private UUID matchId;
-        private boolean isVideo = false;
+        @com.fasterxml.jackson.annotation.JsonProperty("isVideo")
+        @com.fasterxml.jackson.annotation.JsonAlias("video")
+        private Boolean isVideo = false;
+
+        public boolean isVideo() {
+            return Boolean.TRUE.equals(isVideo);
+        }
     }
 
     @Data
@@ -37,6 +43,8 @@ public class CallingDto {
     @AllArgsConstructor
     public static class CallSignalRequest {
         private UUID matchId;
-        private String signalType; // CALL_ACCEPTED, CALL_DECLINED, CALL_ENDED
+        private String signalType; // CALL_ACCEPTED, CALL_DECLINED, CALL_ENDED, CALL_VOICE_CLIP
+        private String audioUrl;
+        private Integer durationSec;
     }
 }

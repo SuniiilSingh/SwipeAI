@@ -49,6 +49,7 @@ public class ProfileDto {
         private Boolean showGenderOnProfile;
         private String genderPreferenceDisplay;
         private String relationshipIntent;
+        private Boolean isDiscreetMode;
         private String profilePromptQuestion;
         private String profilePromptAnswer;
         private String photo1;
@@ -150,6 +151,7 @@ public class ProfileDto {
         private Boolean showGenderOnProfile;
         private String genderPreferenceDisplay;
         private String relationshipIntent;
+        private Boolean isDiscreetMode;
         private String profilePromptQuestion;
         private String profilePromptAnswer;
         private String photo1;
@@ -177,6 +179,33 @@ public class ProfileDto {
         private String selectedMemeUrl;
         private String selectedMemeTitle;
         private String photosVerificationJson;
+        private int rewindsBalance;
+        private int likePeeksBalance;
+        private int audioCallCredits;
+        private int videoCallCredits;
+        private boolean isBoostActive;
+        private String boostExpiry;
+        private String referralCode;
+        private int verifiedReferralCount;
+        private boolean referralRewardClaimed;
+        private String verifiedDomain;
+        private String verifiedOrgName;
+        private String verifiedOrgType;
+        private String vouchToken;
+        private List<FriendVouchDto> friendVouches;
+    }
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class FriendVouchDto {
+        private UUID id;
+        private String authorName;
+        private String relationshipTag;
+        private String vouchTag;
+        private String quote;
+        private String createdAt;
     }
 
     /**

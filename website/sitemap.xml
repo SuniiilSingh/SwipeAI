@@ -47,19 +47,13 @@
   </url>
   <url>
     <loc>https://blunderr.in/webview/</loc>
-    <lastmod>2026-10-28</lastmod>
+    <lastmod>2026-11-20</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
     <image:image>
       <image:loc>https://blunderr.in/images/hero-profile.jpg</image:loc>
       <image:title>BlunderR Web View Instant Dating App</image:title>
     </image:image>
-  </url>
-  <url>
-    <loc>https://blunderr.in/insta-card</loc>
-    <lastmod>2026-11-10</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.90</priority>
   </url>
   <url>
     <loc>https://blunderr.in/vip</loc>

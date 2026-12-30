@@ -38,9 +38,12 @@ public class DiscoveryService {
     private final CandidateSearchRepository candidateSearchRepository;
     private final MicroCommunityRepository microCommunityRepository;
     private final VedicAstrologyService astrologyService;
+    private final FriendVouchRepository friendVouchRepository;
+    private final com.match.SwipeAI.service.engine.MutualChemistrySparksEngine mutualChemistrySparksEngine;
+    private final com.match.SwipeAI.service.engine.RecommendationScoringEngine recommendationScoringEngine;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
-    private static final int DAILY_HARD_CAP = 25;
+    private static final int DAILY_HARD_CAP = 20;
 
     public DiscoveryDto.DiscoveryFeedResponse getDiscoveryFeed(UUID viewerId, DiscoveryDto.DiscoveryFeedRequest request) {
         User viewer = userRepository.findById(viewerId)
@@ -212,6 +215,8 @@ public class DiscoveryService {
                 .build();
 
         List<CandidateSearchRepository.CandidateUserRecord> eligibleCandidates = candidateSearchRepository.searchCandidates(candidateCriteria);
+        var recContext = recommendationScoringEngine.prepareViewerContext(
+                viewer, viewerProfile, viewerDesire, null, true);
         List<DiscoveryDto.CandidateCardDto> candidateCards = new ArrayList<>();
 
         for (CandidateSearchRepository.CandidateUserRecord candidateRecord : eligibleCandidates) {
@@ -337,34 +342,43 @@ public class DiscoveryService {
                 continue;
             }
 
-            // 7. Multi-Objective Compatibility Score Calculation
+            // 7. Multi-Objective & Preference Recommendation Scoring
             // For shared community matches across cities, cap distance decay to 5km to preserve high synergy score
             double effectiveDistForScoring = isSharedCommunity ? Math.min(5.0, distanceKm) : distanceKm;
+            var recResult = recommendationScoringEngine.scoreCandidate(
+                    recContext, candidate, candidateProfile, effectiveDistForScoring, isSharedCommunity
+            );
             int compScore;
-            Integer desireScorePercent = null;
-            List<String> desireHighlights = List.of();
+            Integer desireScorePercent;
+            List<String> desireHighlights;
 
             if (hasConfiguredDesire) {
                 DesireProfileService.DesireMatchResult desireResult = desireProfileService.calculateDesireMatch(
                         viewerDesire, candidateProfile, candidateAge, effectiveDistForScoring
                 );
-                desireScorePercent = desireResult.scorePercent();
-                desireHighlights = desireResult.highlights();
+                desireScorePercent = (int) Math.round((0.5 * desireResult.scorePercent()) + (0.5 * recResult.recommendationPercent()));
+                java.util.LinkedHashSet<String> mergedHighlights = new java.util.LinkedHashSet<>(desireResult.highlights());
+                mergedHighlights.addAll(recResult.reasons());
+                desireHighlights = mergedHighlights.stream().limit(4).toList();
 
-                // Multi-objective blended score factoring in desire blueprint
-                compScore = matchEngine.calculateCompatibilityScoreWithDesire(
+                int baselineWithDesire = matchEngine.calculateCompatibilityScoreWithDesire(
                         viewer, viewerProfile,
                         candidate, candidateProfile,
                         effectiveDistForScoring,
                         desireScorePercent
                 );
+                compScore = (int) Math.round((0.45 * baselineWithDesire) + (0.55 * recResult.recommendationPercent()));
             } else {
-                // Earlier approach: pure baseline compatibility without desire consideration
-                compScore = matchEngine.calculateCompatibilityScore(
+                // Backward-compatible contract: keep desireMatchPercent null when DesireProfile is not configured,
+                // while driving compatibilityScore & feed ranking from viewer's own profile + swipe affinity.
+                desireScorePercent = null;
+                desireHighlights = List.of();
+                int baselineScore = matchEngine.calculateCompatibilityScore(
                         viewer, viewerProfile,
                         candidate, candidateProfile,
                         effectiveDistForScoring
                 );
+                compScore = (int) Math.round((0.35 * baselineScore) + (0.65 * recResult.recommendationPercent()));
             }
 
             // Micro-Community Synergy Bonus (+15% if viewer and candidate belong to the same circle)
@@ -379,6 +393,10 @@ public class DiscoveryService {
                     incomingLike.get().getActionType() == ActionType.SUPER_CHAI ||
                     incomingLike.get().getActionType() == ActionType.SUPER_SPARK)) {
                 compScore = Math.min(100, compScore + 30);
+            }
+
+            if (candidate.getBoostExpiry() != null && candidate.getBoostExpiry().isAfter(OffsetDateTime.now())) {
+                compScore = Math.min(100, compScore + 35);
             }
 
             candidateCards.add(buildCandidateCard(viewerId, candidate, candidateProfile, distanceKm, compScore,
@@ -405,16 +423,28 @@ public class DiscoveryService {
                 if (shadowShieldService.isShielded(viewer, viewerProfile, candidateUser, p)) continue;
 
                 boolean isShared = hasSharedCommunityMatch(viewerCommunities, candidateCommunities);
+                double distKm = matchEngine.calculateDistanceWithContext(
+                        viewerLat, viewerLon, viewerProfile,
+                        candidateUser.getLatitude(), candidateUser.getLongitude(), p
+                );
+                var fallbackScore = recommendationScoringEngine.scoreCandidate(
+                        recContext, candidateUser, p, isShared ? Math.min(5.0, distKm) : distKm, isShared
+                );
 
-                candidateCards.add(buildCandidateCard(viewerId, candidateUser, p, 3.5, 88, 88, List.of("High Synergy", "Local Circle"), isShared));
+                candidateCards.add(buildCandidateCard(viewerId, candidateUser, p, distKm,
+                        fallbackScore.recommendationPercent(),
+                        hasConfiguredDesire ? fallbackScore.recommendationPercent() : null,
+                        hasConfiguredDesire ? fallbackScore.reasons() : List.of(),
+                        isShared));
             }
         }
 
-        // Sort: Shared community members and high compatibility first, then closest distance
+        // Sort: Active Spotlight Boosted & Shared community first, then highest recommendation/compatibility %, then closest distance
         candidateCards.sort(
-                Comparator.comparing((DiscoveryDto.CandidateCardDto c) -> Boolean.TRUE.equals(c.getIsSharedCommunity()) ? 0 : 1)
-                        .thenComparing(Comparator.comparingDouble(DiscoveryDto.CandidateCardDto::getDistanceKm))
+                Comparator.comparing((DiscoveryDto.CandidateCardDto c) -> Boolean.TRUE.equals(c.getIsBoostActive()) ? 0 : 1)
+                        .thenComparing((DiscoveryDto.CandidateCardDto c) -> Boolean.TRUE.equals(c.getIsSharedCommunity()) ? 0 : 1)
                         .thenComparing(Comparator.comparingInt(DiscoveryDto.CandidateCardDto::getCompatibilityScore).reversed())
+                        .thenComparing(Comparator.comparingDouble(DiscoveryDto.CandidateCardDto::getDistanceKm))
         );
 
         // Limit results (up to requested limit or 50 by default to provide all candidates within search radius)
@@ -440,7 +470,7 @@ public class DiscoveryService {
         OffsetDateTime startOfDay = OffsetDateTime.now().withHour(0).withMinute(0).withSecond(0);
         long swipesToday = interactionRepository.countByActorIdAndCreatedAtAfter(actorId, startOfDay);
         if (!Boolean.TRUE.equals(actor.getHasActivePass()) && swipesToday >= DAILY_HARD_CAP) {
-            throw new IllegalStateException("Daily swipe limit of 25 reached. Unlock Weekend Pass for unlimited likes!");
+            throw new IllegalStateException("You have exhausted your free daily limit of 20 likes. If you want to continue liking profiles, unlock BlunderR VIP or a Weekend Pass!");
         }
 
         // Save or update interaction (upsert to handle re-swipes / retries without unique constraint violations)
@@ -764,6 +794,7 @@ public class DiscoveryService {
                 .distanceKm(displayDistanceKm)
                 .fuzzyDistance(fuzzyDistance)
                 .isSharedCommunity(isSharedCommunity)
+                .isDiscreetMode(Boolean.TRUE.equals(user.getIsDiscreetMode()))
                 .culturalBadges(DiscoveryDto.CulturalBadges.builder()
                         .diet(profile != null && profile.getDietaryPref() != null ? profile.getDietaryPref() : DietaryPreference.PURE_VEG)
                         .living(profile != null && profile.getLivingStatus() != null ? profile.getLivingStatus() : LivingStatus.INDEPENDENT_FLAT)
@@ -772,6 +803,7 @@ public class DiscoveryService {
                         .build())
                 .voicePrompt(voicePromptDto)
                 .voicePromptUrl(voiceUrl)
+                .isBoostActive(user.getBoostExpiry() != null && user.getBoostExpiry().isAfter(OffsetDateTime.now()))
                 .selectedMemeUrl(memeUrl)
                 .selectedMemeTitle(memeTitle)
                 .memeMatch(memeMatchDto)
@@ -811,10 +843,20 @@ public class DiscoveryService {
                 .desireMatchHighlights(desireMatchHighlights != null ? desireMatchHighlights : List.of())
                 .isFaceVerified(Boolean.TRUE.equals(user.getFaceVerified()))
                 .photosVerificationJson(profile != null ? profile.getPhotosVerificationJson() : null)
+                .verifiedOrgName(profile != null ? profile.getVerifiedOrgName() : null)
+                .verifiedOrgType(profile != null ? profile.getVerifiedOrgType() : null)
+                .friendVouches(profileService.getFriendVouchDtos(user.getId()))
                 .build();
     }
 
-    private boolean isGenderAndInterestMatch(User viewer, Profile viewerProfile, User candidate, Profile candidateProfile) {
+    public List<String> getPersonalizedOpeners(UUID viewerId, UUID targetUserId) {
+        Profile viewer = profileRepository.findById(viewerId).orElse(null);
+        Profile candidate = profileRepository.findById(targetUserId).orElse(null);
+        List<FriendVouch> vouches = friendVouchRepository.findTop5ByTargetUserIdAndApprovedTrueOrderByCreatedAtDesc(targetUserId);
+        return mutualChemistrySparksEngine.generateDiscoveryOpeners(viewer, candidate, vouches);
+    }
+
+    public boolean isGenderAndInterestMatch(User viewer, Profile viewerProfile, User candidate, Profile candidateProfile) {
         boolean isCandidateFemale = candidate.getGender() == Gender.FEMALE ||
                 (candidateProfile != null && candidateProfile.getGenderDisplay() != null &&
                         (candidateProfile.getGenderDisplay().equalsIgnoreCase("Woman") ||
@@ -932,6 +974,171 @@ public class DiscoveryService {
                 .canSendFree(remaining > 0)
                 .resetsAt(tomorrowMidnight.toString())
                 .build();
+    }
+
+    @Transactional
+    public Map<String, Object> activateSpotlightBoost(UUID userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        OffsetDateTime now = OffsetDateTime.now();
+        if (user.getBoostExpiry() != null && user.getBoostExpiry().isAfter(now)) {
+            return Map.of(
+                    "success", true,
+                    "boostActive", true,
+                    "boostExpiry", user.getBoostExpiry().toString(),
+                    "boostsBalance", user.getBoostsBalance() != null ? user.getBoostsBalance() : 0,
+                    "message", "Your 30-Min Spotlight Boost is already active!"
+            );
+        }
+        int balance = user.getBoostsBalance() != null ? user.getBoostsBalance() : 0;
+        if (balance <= 0) {
+            return Map.of(
+                    "success", false,
+                    "boostActive", false,
+                    "boostsBalance", 0,
+                    "message", "No boost credits left. Grab a 30-Min Spotlight Boost in VibeStore!"
+            );
+        }
+        user.setBoostsBalance(balance - 1);
+        OffsetDateTime expiry = now.plusMinutes(30);
+        user.setBoostExpiry(expiry);
+        userRepository.save(user);
+        return Map.of(
+                "success", true,
+                "boostActive", true,
+                "boostExpiry", expiry.toString(),
+                "boostsBalance", user.getBoostsBalance(),
+                "message", "⚡ 30-Min Spotlight Boost activated! You are top-ranked nearby."
+        );
+    }
+
+    @Transactional
+    public Map<String, Object> rewindLastPass(UUID userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        boolean isVip = Boolean.TRUE.equals(user.getHasActivePass());
+        int balance = user.getRewindsBalance() != null ? user.getRewindsBalance() : 0;
+        if (!isVip && balance <= 0) {
+            return Map.of(
+                    "success", false,
+                    "rewindsBalance", 0,
+                    "message", "Out of Swipe Rewinds! Grab 3 Rewinds for ₹29 in VibeStore."
+            );
+        }
+
+        Optional<Interaction> lastPassOpt = interactionRepository.findTopByActorIdAndActionTypeOrderByCreatedAtDesc(userId, ActionType.PASS);
+        if (lastPassOpt.isEmpty()) {
+            return Map.of(
+                    "success", false,
+                    "rewindsBalance", balance,
+                    "message", "No recent passed profile to rewind."
+            );
+        }
+
+        Interaction lastPass = lastPassOpt.get();
+        UUID targetId = lastPass.getTargetId();
+        interactionRepository.delete(lastPass);
+
+        if (!isVip) {
+            user.setRewindsBalance(balance - 1);
+            userRepository.save(user);
+        }
+
+        User target = userRepository.findById(targetId).orElse(null);
+        Profile targetProfile = profileRepository.findById(targetId).orElse(null);
+        DiscoveryDto.CandidateCardDto restoredCard = (target != null)
+                ? buildCandidateCard(userId, target, targetProfile, 2.0, 90, 90, List.of("Rewound Profile ↩️"))
+                : null;
+
+        Map<String, Object> res = new LinkedHashMap<>();
+        res.put("success", true);
+        res.put("rewindsBalance", user.getRewindsBalance() != null ? user.getRewindsBalance() : 0);
+        res.put("restoredCandidate", restoredCard);
+        res.put("message", "↩️ Last passed profile restored!");
+        return res;
+    }
+
+    @Transactional
+    public Map<String, Object> peekIncomingLike(UUID userId, UUID targetUserId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        boolean isVip = Boolean.TRUE.equals(user.getHasActivePass());
+        int balance = user.getLikePeeksBalance() != null ? user.getLikePeeksBalance() : 0;
+        if (!isVip && balance <= 0) {
+            return Map.of(
+                    "success", false,
+                    "likePeeksBalance", 0,
+                    "message", "No Like Peeks left. Unlock 1 admirer for ₹49 in VibeStore!"
+            );
+        }
+        List<DiscoveryDto.CandidateCardDto> likes = getLikesReceived(userId);
+        if (likes.isEmpty()) {
+            return Map.of("success", false, "likePeeksBalance", balance, "message", "No pending incoming likes right now.");
+        }
+        DiscoveryDto.CandidateCardDto revealed = likes.stream()
+                .filter(c -> targetUserId == null || c.getUserId().equals(targetUserId))
+                .findFirst()
+                .orElse(likes.get(0));
+
+        if (!isVip) {
+            user.setLikePeeksBalance(balance - 1);
+            userRepository.save(user);
+        }
+        return Map.of(
+                "success", true,
+                "likePeeksBalance", user.getLikePeeksBalance() != null ? user.getLikePeeksBalance() : 0,
+                "revealedCandidate", revealed,
+                "message", "👀 Admirer unlocked!"
+        );
+    }
+
+    public Map<String, String> getVoiceRevealDetails(UUID targetId) {
+        Profile p = profileRepository.findById(targetId).orElse(null);
+        Map<String, String> map = new HashMap<>();
+        if (p != null) {
+            if (p.getDisplayName() != null) map.put("displayName", p.getDisplayName());
+            if (p.getPhoto1() != null) map.put("photo1", p.getPhoto1());
+        }
+        return map;
+    }
+
+    public List<Map<String, Object>> getVoiceSpeedDateCandidates(UUID viewerId) {
+        User viewer = userRepository.findById(viewerId)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        Profile viewerProfile = profileRepository.findById(viewerId).orElse(null);
+
+        Set<UUID> alreadyInteracted = interactionRepository.findByActorId(viewerId).stream()
+                .map(Interaction::getTargetId)
+                .collect(Collectors.toSet());
+        alreadyInteracted.add(viewerId);
+
+        List<Profile> allProfiles = profileRepository.findAll();
+        List<Map<String, Object>> voiceCards = new ArrayList<>();
+        for (Profile p : allProfiles) {
+            if (p.getUserId() == null || alreadyInteracted.contains(p.getUserId())) continue;
+            if (p.getVoicePromptUrl() == null || p.getVoicePromptUrl().isBlank()) continue;
+
+            User cand = userRepository.findById(p.getUserId()).orElse(null);
+            if (cand == null) continue;
+            if (!isGenderAndInterestMatch(viewer, viewerProfile, cand, p)) continue;
+            if (shadowShieldService.isShielded(viewer, viewerProfile, cand, p)) continue;
+
+            Map<String, Object> card = new LinkedHashMap<>();
+            card.put("userId", cand.getId());
+            String name = p.getDisplayName() != null && !p.getDisplayName().isBlank() ? p.getDisplayName().trim() : "Mystery";
+            card.put("maskedName", name.charAt(0) + "***");
+            card.put("city", p.getCity() != null ? p.getCity() : "Nearby");
+            card.put("microCircle", p.getMicroCircle());
+            card.put("voicePromptUrl", p.getVoicePromptUrl());
+            card.put("voicePromptDuration", p.getVoicePromptDuration() != null ? p.getVoicePromptDuration() : 15);
+            card.put("voicePromptText", p.getVoicePromptText() != null ? p.getVoicePromptText() : "Listen to my 15s vibe note!");
+            card.put("blurredPhotoUrl", p.getPhoto1());
+            card.put("isVerified", Boolean.TRUE.equals(cand.getFaceVerified()));
+            card.put("compatibilityScore", 88);
+            voiceCards.add(card);
+            if (voiceCards.size() >= 15) break;
+        }
+        return voiceCards;
     }
 
     private boolean isSharedCommunityMatch(String commA, String commB) {

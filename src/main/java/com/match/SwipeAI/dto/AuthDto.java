@@ -93,6 +93,58 @@ public class AuthDto {
         private String location;
     }
 
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class GoogleLoginRequest {
+        private String idToken;
+        private String email;
+        private String displayName;
+        private String photoUrl;
+        private Gender gender;
+        private DatingIntent intent;
+        private LocalDate birthDate;
+        private Double latitude;
+        private Double longitude;
+        private String city;
+        private String location;
+    }
+
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class SendEmailOtpRequest {
+        @NotBlank(message = "Email is required")
+        private String email;
+    }
+
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class VerifyEmailOtpRequest {
+        @NotBlank(message = "Email is required")
+        private String email;
+
+        @NotBlank(message = "OTP code is required")
+        private String otp;
+
+        private Gender gender;
+        private DatingIntent intent;
+        private LocalDate birthDate;
+        private Double latitude;
+        private Double longitude;
+        private String city;
+        private String location;
+    }
+
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class LinkPhoneRequest {
+        @NotBlank(message = "Mobile number is required")
+        private String phoneE164;
+    }
+
     /**
      * Successful authentication response containing JWT Bearer token and user badges.
      */
@@ -104,6 +156,9 @@ public class AuthDto {
         private String token;
         private UUID userId;
         private String phoneE164;
+        private String email;
+        private boolean phoneRequired;
+        private String authProvider;
         private boolean isNewUser;
         private boolean digilockerVerified;
         private boolean whatsappVerified;

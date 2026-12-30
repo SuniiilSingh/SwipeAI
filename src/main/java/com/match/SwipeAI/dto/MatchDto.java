@@ -38,6 +38,7 @@ public class MatchDto {
         private IcebreakerQuizDto icebreakerQuiz;
         private String lastMessage;
         private OffsetDateTime lastMessageTime;
+        private UUID lastMessageSenderId;
         private DiscoveryDto.CandidateCardDto otherProfile;
     }
 

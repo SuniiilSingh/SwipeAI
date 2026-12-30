@@ -105,6 +105,23 @@ public class KycController {
      * @param request Contains head turn duration and frame payload
      * @return Liveness score (>= 0.85 indicates live human)
      */
+    private String resolveOrUploadSelfieToR2(UUID userId, String rawInput) {
+        if (rawInput == null || rawInput.trim().isEmpty()) {
+            return null;
+        }
+        String raw = rawInput.trim();
+        if (raw.startsWith("file:") || raw.startsWith("content:")) {
+            throw new IllegalArgumentException("Unuploaded device-local URI is not accepted; upload image first.");
+        }
+        if (raw.startsWith("http://") || raw.startsWith("https://")) {
+            return raw;
+        }
+        String cleanBase64 = raw.replaceAll("^data:image/[a-zA-Z0-9.+-]+;base64,", "");
+        byte[] selfieBytes = java.util.Base64.getDecoder().decode(cleanBase64);
+        var uploadRes = r2StorageService.uploadFile("selfie_" + userId + ".jpg", "image/jpeg", selfieBytes);
+        return uploadRes.get("publicUrl");
+    }
+
     @PostMapping("/liveness/verify")
     public ResponseEntity<KycDto.LivenessResponse> verifyLiveness(
             @AuthenticationPrincipal UUID userId,
@@ -119,15 +136,7 @@ public class KycController {
             String savedSelfieUrl = null;
             if (request.getSelfieFrameBase64() != null && !request.getSelfieFrameBase64().trim().isEmpty()) {
                 try {
-                    String raw = request.getSelfieFrameBase64().trim();
-                    if (raw.startsWith("http://") || raw.startsWith("https://")) {
-                        savedSelfieUrl = raw;
-                    } else {
-                        String cleanBase64 = raw.replaceAll("^data:image/[a-zA-Z]+;base64,", "");
-                        byte[] selfieBytes = java.util.Base64.getDecoder().decode(cleanBase64);
-                        var uploadRes = r2StorageService.uploadFile("selfie_" + userId + ".jpg", "image/jpeg", selfieBytes);
-                        savedSelfieUrl = uploadRes.get("publicUrl");
-                    }
+                    savedSelfieUrl = resolveOrUploadSelfieToR2(userId, request.getSelfieFrameBase64());
                 } catch (Exception e) {
                     log.warn("Could not store liveness selfie frame for user {}: {}", userId, e.getMessage());
                 }
@@ -144,21 +153,33 @@ public class KycController {
 
             com.match.SwipeAI.model.Profile profile = profileRepository.findById(userId)
                     .orElseGet(() -> com.match.SwipeAI.model.Profile.builder().userId(userId).build());
-            if (finalSelfieUrl != null) {
+            if (finalSelfieUrl != null && !finalSelfieUrl.isBlank()) {
                 profile.setSelfieUrl(finalSelfieUrl);
             }
             profile.setVerificationStatus("PENDING");
             profileRepository.save(profile);
 
-            profileService.triggerAsyncSelfieVerification(userId);
+            String activeSelfie = finalSelfieUrl != null ? finalSelfieUrl : profile.getSelfieUrl();
+            response.setSelfieUrl(activeSelfie);
+            if (activeSelfie != null && !activeSelfie.isBlank()) {
+                profileService.triggerAsyncSelfieVerification(userId);
+            }
+        } else {
+            userRepository.findById(userId).ifPresent(user -> {
+                user.setLivenessScore(response.getLivenessScore());
+                user.setFaceVerified(false);
+                user.setNeedsLivenessRetry(true);
+                user.setLivenessStatus("RETRY_NEEDED");
+                userRepository.save(user);
+            });
         }
 
         return ResponseEntity.ok(response);
     }
 
     /**
-     * Submit a selfie asynchronously: immediately marks verificationStatus = PENDING
-     * and runs background AI verification without blocking the user.
+     * Submit a selfie asynchronously: validates R2/base64 payload (never accepts file://),
+     * immediately marks verificationStatus = PENDING, and runs single-flight AI verification.
      */
     @PostMapping("/selfie/submit-async")
     public ResponseEntity<KycDto.FaceMatchResponse> submitSelfieAsync(
@@ -172,19 +193,23 @@ public class KycController {
                     .build());
         }
 
-        String savedSelfieUrl = null;
-        String raw = request.getSelfieBase64().trim();
-        if (raw.startsWith("http://") || raw.startsWith("https://")) {
-            savedSelfieUrl = raw;
-        } else {
-            try {
-                String cleanBase64 = raw.replaceAll("^data:image/[a-zA-Z]+;base64,", "");
-                byte[] selfieBytes = java.util.Base64.getDecoder().decode(cleanBase64);
-                var uploadRes = r2StorageService.uploadFile("selfie_" + userId + ".jpg", "image/jpeg", selfieBytes);
-                savedSelfieUrl = uploadRes.get("publicUrl");
-            } catch (Exception e) {
-                log.warn("Failed to decode/upload async selfie for user {}: {}", userId, e.getMessage());
-            }
+        String savedSelfieUrl;
+        try {
+            savedSelfieUrl = resolveOrUploadSelfieToR2(userId, request.getSelfieBase64());
+        } catch (IllegalArgumentException e) {
+            log.warn("Rejected invalid async selfie payload for user {}: {}", userId, e.getMessage());
+            return ResponseEntity.badRequest().body(KycDto.FaceMatchResponse.builder()
+                    .verified(false)
+                    .status("INVALID_SELFIE_PAYLOAD")
+                    .message(e.getMessage())
+                    .build());
+        } catch (Exception e) {
+            log.warn("Failed to decode/upload async selfie for user {}: {}", userId, e.getMessage());
+            return ResponseEntity.badRequest().body(KycDto.FaceMatchResponse.builder()
+                    .verified(false)
+                    .status("UPLOAD_FAILED")
+                    .message("Could not decode selfie image. Please retake your selfie.")
+                    .build());
         }
 
         userRepository.findById(userId).ifPresent(user -> {
@@ -196,19 +221,22 @@ public class KycController {
 
         com.match.SwipeAI.model.Profile profile = profileRepository.findById(userId)
                 .orElseGet(() -> com.match.SwipeAI.model.Profile.builder().userId(userId).build());
-        if (savedSelfieUrl != null) {
+        if (savedSelfieUrl != null && !savedSelfieUrl.isBlank()) {
             profile.setSelfieUrl(savedSelfieUrl);
         }
         profile.setVerificationStatus("PENDING");
         profileRepository.save(profile);
 
-        profileService.triggerAsyncSelfieVerification(userId);
+        String activeSelfie = savedSelfieUrl != null ? savedSelfieUrl : profile.getSelfieUrl();
+        if (activeSelfie != null && !activeSelfie.isBlank()) {
+            profileService.triggerAsyncSelfieVerification(userId);
+        }
 
         return ResponseEntity.ok(KycDto.FaceMatchResponse.builder()
                 .verified(false)
                 .status("PENDING")
                 .message("Verification Pending — verifying your selfie in the background.")
-                .selfieUrl(savedSelfieUrl != null ? savedSelfieUrl : profile.getSelfieUrl())
+                .selfieUrl(activeSelfie)
                 .build());
     }
 

@@ -49,6 +49,8 @@ public class SecurityConfig {
                                 "/zero-tolerance",
                                 "/safety-rules",
                                 "/eula",
+                                "/sos/live/**",
+                                "/vouch/**",
                                 "/index.html",
                                 "/*.html",
                                 "/v1/auth/**",
@@ -82,13 +84,12 @@ public class SecurityConfig {
                                 "/health",
                                 "/ws/**",
                                 "/api/ws/**",
-                                "/error",
-                                "/h2-console/**"
+                                "/error"
                         ).permitAll()
                         // Protected endpoints
                         .anyRequest().authenticated()
                 )
-                .headers(headers -> headers.frameOptions(frame -> frame.disable()))
+                .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
@@ -97,10 +98,17 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOriginPatterns(List.of("*"));
+        configuration.setAllowedOriginPatterns(List.of(
+                "https://blunderr.in",
+                "https://www.blunderr.in",
+                "https://admin.blunderr.in",
+                "https://api.blunderr.in",
+                "http://localhost:*",
+                "http://127.0.0.1:*"
+        ));
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "HEAD"));
         configuration.setAllowedHeaders(List.of("*"));
-        configuration.setExposedHeaders(Arrays.asList("Authorization", "Content-Type", "X-Total-Count", "X-Server-Time"));
+        configuration.setExposedHeaders(Arrays.asList("Authorization", "Content-Type", "X-Total-Count", "X-Server-Time", "X-Admin-Token"));
         configuration.setAllowCredentials(true);
         configuration.setMaxAge(3600L);
 

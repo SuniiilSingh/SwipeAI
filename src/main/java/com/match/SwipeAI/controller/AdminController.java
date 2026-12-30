@@ -70,19 +70,20 @@ public class AdminController {
     private final PaymentAuditService paymentAuditService;
     private final com.match.SwipeAI.service.integration.UpiPaymentService upiPaymentService;
     private final com.match.SwipeAI.repository.AccountDeletionLogRepository accountDeletionLogRepository;
+    private final com.match.SwipeAI.service.EmailAuthService emailAuthService;
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder(10);
 
-    @Value("${jwt.secret:blunderr-super-secret-admin-hmac-signing-key-2026}")
+    @Value("${app.security.jwt-secret:${jwt.secret:blunderr-super-secret-admin-hmac-signing-key-2026}}")
     private String jwtSecret;
 
-    @Value("${admin.super.password:Blunderr@Admin2026}")
+    @Value("${admin.super.password:${ADMIN_SUPER_PASSWORD:Blunderr@Admin2026}}")
     private String superAdminPassword;
 
-    @Value("${admin.support.password:Blunderr@Support2026}")
+    @Value("${admin.support.password:${ADMIN_SUPPORT_PASSWORD:Blunderr@Support2026}}")
     private String supportAdminPassword;
 
-    @Value("${admin.pin:2026}")
+    @Value("${admin.pin:${ADMIN_PIN:2026}}")
     private String admin2faPin;
 
     @Value("${smtp.host:}")
@@ -111,7 +112,8 @@ public class AdminController {
     @PostConstruct
     public void seedDefaultAdminAccountsIfEmpty() {
         try {
-            if (adminAccountRepository.findByEmailIgnoreCase("admin@blunderr.in").isEmpty()) {
+            var adminOpt = adminAccountRepository.findByEmailIgnoreCase("admin@blunderr.in");
+            if (adminOpt.isEmpty()) {
                 adminAccountRepository.save(AdminAccount.builder()
                         .email("admin@blunderr.in")
                         .displayName("Sunil (Super Admin)")
@@ -122,6 +124,12 @@ public class AdminController {
                         .failedAttempts(0)
                         .build());
                 log.info("Seeded default SUPER_ADMIN account: admin@blunderr.in");
+            } else if (superAdminPassword != null && !superAdminPassword.isBlank() && !"Blunderr@Admin2026".equals(superAdminPassword)) {
+                AdminAccount admin = adminOpt.get();
+                admin.setPasswordHash(passwordEncoder.encode(superAdminPassword));
+                admin.setPinHash(passwordEncoder.encode(admin2faPin));
+                adminAccountRepository.save(admin);
+                log.info("Synchronized SUPER_ADMIN credentials from environment configuration.");
             }
             if (adminAccountRepository.findByEmailIgnoreCase("support@blunderr.in").isEmpty()) {
                 adminAccountRepository.save(AdminAccount.builder()
@@ -134,6 +142,13 @@ public class AdminController {
                         .failedAttempts(0)
                         .build());
                 log.info("Seeded default SUPPORT_AGENT account: support@blunderr.in");
+            }
+
+            if (emailAuthService != null && emailAuthService.isSmtpConfigured()) {
+                this.smtpHost = emailAuthService.getSmtpHost();
+                this.smtpPort = emailAuthService.getSmtpPort();
+                this.smtpUsername = emailAuthService.getSmtpUsername();
+                this.smtpFrom = emailAuthService.getSmtpFrom();
             }
         } catch (Exception e) {
             log.warn("Could not seed initial admin accounts: {}", e.getMessage());
@@ -796,7 +811,7 @@ public class AdminController {
                                 dmsToAdd = Math.max(dmsToAdd, 25);
                                 karmaToAdd = Math.max(karmaToAdd, 20);
                             }
-                            case SUPER_SPARK_19, CUTTING_CHAI_21 -> {
+                            case SUPER_SPARK_1, SUPER_SPARK_19, CUTTING_CHAI_21 -> {
                                 daysToAdd = 0;
                                 sparksToAdd = Math.max(sparksToAdd, 1);
                             }
@@ -804,9 +819,25 @@ public class AdminController {
                                 daysToAdd = 0;
                                 sparksToAdd = Math.max(sparksToAdd, 5);
                             }
-                            case BOOST_1X_FRIDAY_29, BOOST_1X_FRIDAY_39 -> {
+                            case BOOST_1X_FRIDAY_29, BOOST_1X_FRIDAY_39, SPOTLIGHT_BOOST_79 -> {
                                 daysToAdd = 0;
                                 boostsToAdd = Math.max(boostsToAdd, 1);
+                            }
+                            case REWIND_PACK_29 -> {
+                                daysToAdd = 0;
+                                user.setRewindsBalance((user.getRewindsBalance() != null ? user.getRewindsBalance() : 0) + 3);
+                            }
+                            case LIKE_PEEK_49 -> {
+                                daysToAdd = 0;
+                                user.setLikePeeksBalance((user.getLikePeeksBalance() != null ? user.getLikePeeksBalance() : 0) + 1);
+                            }
+                            case CALL_AUDIO_PACK_39 -> {
+                                daysToAdd = 0;
+                                user.setAudioCallCredits((user.getAudioCallCredits() != null ? user.getAudioCallCredits() : 0) + 5);
+                            }
+                            case CALL_VIDEO_PACK_79 -> {
+                                daysToAdd = 0;
+                                user.setVideoCallCredits((user.getVideoCallCredits() != null ? user.getVideoCallCredits() : 0) + 3);
                             }
                             case DIRECT_DMS_3X_49, DIRECT_DMS_3X_89 -> {
                                 daysToAdd = 0;
@@ -1819,6 +1850,10 @@ public class AdminController {
         if (req.getPassword() != null && !req.getPassword().isBlank()) this.smtpPassword = req.getPassword().trim();
         if (req.getFromEmail() != null && !req.getFromEmail().isBlank()) this.smtpFrom = req.getFromEmail().trim();
 
+        if (emailAuthService != null) {
+            emailAuthService.updateSmtpConfig(this.smtpHost, this.smtpPort, this.smtpUsername, this.smtpPassword, this.smtpFrom);
+        }
+
         recordAudit(session.email, session.role, "SMTP_CONFIG_UPDATED", this.smtpHost,
                 "Updated SMTP sender config (" + this.smtpFrom + ")", ip);
 
@@ -1829,6 +1864,44 @@ public class AdminController {
                 "smtpPort", this.smtpPort,
                 "smtpFrom", this.smtpFrom
         ));
+    }
+
+    @PostMapping("/marketing/test-smtp")
+    public ResponseEntity<Map<String, Object>> testSmtpDispatch(
+            @RequestBody Map<String, String> body,
+            HttpServletRequest request) {
+        requireAdmin(request, "SUPER_ADMIN");
+        String testEmail = body != null ? body.get("email") : null;
+        if (testEmail == null || !com.match.SwipeAI.service.EmailAuthService.isValidEmail(testEmail)) {
+            return ResponseEntity.badRequest().body(Map.of(
+                    "status", "error",
+                    "message", "Please provide a valid recipient email address."
+            ));
+        }
+
+        try {
+            emailAuthService.sendOtp(testEmail);
+            String lastErr = emailAuthService.getLastSmtpError();
+            if (lastErr != null) {
+                return ResponseEntity.status(500).body(Map.of(
+                        "status", "error",
+                        "message", "SMTP Delivery attempt failed: " + lastErr,
+                        "recipient", testEmail,
+                        "smtpConfigured", emailAuthService.isSmtpConfigured()
+                ));
+            }
+            return ResponseEntity.ok(Map.of(
+                    "status", "success",
+                    "message", "Live verification OTP sent successfully to " + testEmail + "!",
+                    "recipient", testEmail,
+                    "smtpConfigured", emailAuthService.isSmtpConfigured()
+            ));
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body(Map.of(
+                    "status", "error",
+                    "message", "Failed to dispatch email: " + e.getMessage()
+            ));
+        }
     }
 
     @PostMapping("/marketing/send-email")
@@ -2017,7 +2090,7 @@ public class AdminController {
                   "<div style=\"font-size:22px;font-weight:900;color:#FCD34D;letter-spacing:2px;margin-top:4px;font-family:monospace;\">" + couponCode.trim() + "</div>" +
                   "</div>"
                 : "";
-        String btnLabel = (ctaText != null && !ctaText.isBlank()) ? ctaText.trim() : "Claim Offer on BlunderR ➔";
+        String btnLabel = (ctaText != null && !ctaText.isBlank()) ? ctaText.trim() : "Claim Offer on BlunderЯ ➔";
         String btnHref = (ctaUrl != null && !ctaUrl.isBlank()) ? ctaUrl.trim() : "https://blunderr.in/app/";
         String unsubUrl = "https://admin.blunderr.in/v1/admin/marketing/unsubscribe?email=" +
                 java.net.URLEncoder.encode(recipientEmail, StandardCharsets.UTF_8);
@@ -2028,7 +2101,7 @@ public class AdminController {
                 <body style="margin:0;padding:24px;background-color:#05060A;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#F8FAFC;">
                   <div style="max-width:560px;margin:0 auto;background:#111422;border:1px solid rgba(255,255,255,0.14);border-radius:24px;overflow:hidden;">
                     <div style="background:linear-gradient(135deg,#FF385C,#7C3AED);padding:22px 28px;display:flex;align-items:center;">
-                      <div style="font-size:22px;font-weight:900;color:#FFFFFF;letter-spacing:-0.3px;">BlunderR • Exclusive Member Offer</div>
+                      <div style="font-size:22px;font-weight:900;color:#FFFFFF;letter-spacing:-0.3px;">BLUNDER&#1071; • Exclusive Member Offer</div>
                     </div>
                     <div style="padding:28px;">
                       %s
@@ -2041,8 +2114,8 @@ public class AdminController {
                       </div>
                     </div>
                     <div style="padding:16px 28px;background:#0B0D16;border-top:1px solid rgba(255,255,255,0.08);font-size:11px;color:#64748B;text-align:center;line-height:1.5;">
-                      You are receiving this email because you opted in to receive exclusive offers & marketing updates from BlunderR.<br/>
-                      <a href="%s" style="color:#94A3B8;text-decoration:underline;">Unsubscribe with 1 click</a> • <a href="https://blunderr.in" style="color:#94A3B8;text-decoration:none;">BlunderR.in</a>
+                      You are receiving this email because you opted in to receive exclusive offers & marketing updates from Blunder&#1071;.<br/>
+                      <a href="%s" style="color:#94A3B8;text-decoration:underline;">Unsubscribe with 1 click</a> • <a href="https://blunderr.in" style="color:#94A3B8;text-decoration:none;">Blunder&#1071;.in</a>
                     </div>
                   </div>
                 </body>
@@ -2061,6 +2134,8 @@ public class AdminController {
         row.put("displayName", (p != null && p.getDisplayName() != null && !p.getDisplayName().isBlank()) ? p.getDisplayName().trim() : "Unspecified");
         row.put("phoneMasked", maskPhone ? maskPhone(u.getPhoneE164()) : u.getPhoneE164());
         row.put("email", u.getEmail() != null ? u.getEmail() : "");
+        row.put("emailVerified", Boolean.TRUE.equals(u.getEmailVerified()));
+        row.put("authProvider", u.getAuthProvider() != null ? u.getAuthProvider() : "PHONE");
         row.put("marketingOptIn", Boolean.TRUE.equals(u.getMarketingOptIn()));
         row.put("gender", u.getGender() != null ? u.getGender().name() : (p != null && p.getGenderDisplay() != null ? p.getGenderDisplay() : "UNSPECIFIED"));
         row.put("city", (p != null && p.getCity() != null && !p.getCity().isBlank()) ? p.getCity().trim() : "Not specified");
@@ -2167,7 +2242,9 @@ public class AdminController {
             String[] parts = token.split("\\.");
             if (parts.length != 2) return null;
             String expectedSig = hmacSha256(parts[0]);
-            if (! expectedSig.equals(parts[1])) return null;
+            byte[] a = expectedSig.getBytes(StandardCharsets.UTF_8);
+            byte[] b = parts[1].getBytes(StandardCharsets.UTF_8);
+            if (!java.security.MessageDigest.isEqual(a, b)) return null;
             String payload = new String(Base64.getUrlDecoder().decode(parts[0]), StandardCharsets.UTF_8);
             String[] fields = payload.split("\\|");
             if (fields.length != 3) return null;

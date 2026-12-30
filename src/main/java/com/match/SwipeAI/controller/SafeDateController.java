@@ -48,4 +48,24 @@ public class SafeDateController {
         SafeDateDto.SosStartResponse response = safeDateService.startSosSession(userId, request);
         return ResponseEntity.ok(response);
     }
+
+    @GetMapping("/sos/active")
+    public ResponseEntity<SafeDateDto.SosStartResponse> getActiveSos(@AuthenticationPrincipal UUID userId) {
+        SafeDateDto.SosStartResponse active = safeDateService.getActiveSession(userId);
+        return active != null ? ResponseEntity.ok(active) : ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/sos/{sessionId}/safe")
+    public ResponseEntity<SafeDateDto.SosStartResponse> markSafe(
+            @AuthenticationPrincipal UUID userId,
+            @PathVariable String sessionId) {
+        return ResponseEntity.ok(safeDateService.markSafe(userId, sessionId));
+    }
+
+    @PostMapping("/sos/{sessionId}/panic")
+    public ResponseEntity<SafeDateDto.SosStartResponse> triggerPanic(
+            @AuthenticationPrincipal UUID userId,
+            @PathVariable String sessionId) {
+        return ResponseEntity.ok(safeDateService.triggerPanic(userId, sessionId));
+    }
 }

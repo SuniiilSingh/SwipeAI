@@ -34,6 +34,18 @@ public class UpiPaymentService {
     public List<PaymentDto.CatalogItemDto> getCatalog() {
         return List.of(
                 PaymentDto.CatalogItemDto.builder()
+                        .sku(SkuType.SUPER_SPARK_1)
+                        .title("1 Super Spark (Trial)")
+                        .priceInr(1)
+                        .directPriceInr(1)
+                        .storePriceInr(1)
+                        .googleProductId("blunderr_spark_1")
+                        .appleProductId("com.blunderr.spark.1")
+                        .subtitle("1 Super Like • Pin your profile at top of feed")
+                        .tag("⚡ FLASH ₹1 TRIAL")
+                        .perks(List.of("1 Super Spark / Super Like", "Highlights profile at top of candidate feed", "3x higher match rate", "Validity: Valid until used"))
+                        .build(),
+                PaymentDto.CatalogItemDto.builder()
                         .sku(SkuType.WEEKEND_PASS_79)
                         .title("Weekend Dating Pass")
                         .priceInr(79)
@@ -118,6 +130,66 @@ public class UpiPaymentService {
                         .perks(List.of("Re-opens icebreaker chat lounge for 48 hours", "Unlimited Chat in active window"))
                         .build(),
                 PaymentDto.CatalogItemDto.builder()
+                        .sku(SkuType.SPOTLIGHT_BOOST_79)
+                        .title("30-Min Spotlight Boost")
+                        .priceInr(79)
+                        .directPriceInr(79)
+                        .storePriceInr(99)
+                        .googleProductId("blunderr_spotlight_79")
+                        .appleProductId("com.blunderr.spotlight.79")
+                        .subtitle("Jump to #1 in local Discovery for 30 minutes")
+                        .tag("IMPULSE BOOST")
+                        .perks(List.of("1 Boost Credit (activate anytime)", "+4x peak visibility in nearby Discovery", "Instant UPI & Google Play checkout"))
+                        .build(),
+                PaymentDto.CatalogItemDto.builder()
+                        .sku(SkuType.REWIND_PACK_29)
+                        .title("3 Swipe Rewinds")
+                        .priceInr(29)
+                        .directPriceInr(29)
+                        .storePriceInr(39)
+                        .googleProductId("blunderr_rewind_29")
+                        .appleProductId("com.blunderr.rewind.29")
+                        .subtitle("Undo accidental left swipes immediately")
+                        .tag("MICRO PACK")
+                        .perks(List.of("3 Rewind credits", "Restores passed profile to top of Discovery", "Never expires"))
+                        .build(),
+                PaymentDto.CatalogItemDto.builder()
+                        .sku(SkuType.LIKE_PEEK_49)
+                        .title("1 Like Peek Unlock")
+                        .priceInr(49)
+                        .directPriceInr(49)
+                        .storePriceInr(59)
+                        .googleProductId("blunderr_peek_49")
+                        .appleProductId("com.blunderr.peek.49")
+                        .subtitle("Reveal 1 admirer who already liked you")
+                        .tag("PEEK")
+                        .perks(List.of("1 instant Like unblur credit", "See their full profile before liking back", "Never expires"))
+                        .build(),
+                PaymentDto.CatalogItemDto.builder()
+                        .sku(SkuType.CALL_AUDIO_PACK_39)
+                        .title("5 Audio Virtual Chai Calls")
+                        .priceInr(39)
+                        .directPriceInr(39)
+                        .storePriceInr(49)
+                        .googleProductId("blunderr_call_audio_39")
+                        .appleProductId("com.blunderr.call.audio.39")
+                        .subtitle("5 Masked Audio Dates • Phone number stays 100% hidden")
+                        .tag("AUDIO CHAI")
+                        .perks(List.of("5 masked live audio calls (answer free for partner)", "Billed only if call is accepted", "Never expires"))
+                        .build(),
+                PaymentDto.CatalogItemDto.builder()
+                        .sku(SkuType.CALL_VIDEO_PACK_79)
+                        .title("3 Video Virtual Chai Calls")
+                        .priceInr(79)
+                        .directPriceInr(79)
+                        .storePriceInr(99)
+                        .googleProductId("blunderr_call_video_79")
+                        .appleProductId("com.blunderr.call.video.79")
+                        .subtitle("3 Live HD Video + Audio Dates • Encrypted SFU")
+                        .tag("VIDEO CHAI")
+                        .perks(List.of("3 masked video/audio calls (up to 5 min each)", "Billed only if partner answers", "Never expires"))
+                        .build(),
+                PaymentDto.CatalogItemDto.builder()
                         .sku(SkuType.WEEKLY_PASS_149)
                         .title("Weekly VIP Pass")
                         .priceInr(149)
@@ -194,7 +266,7 @@ public class UpiPaymentService {
         var upiDirect = properties.getFeatures().getUpiDirect();
         String merchantVpa = (upiDirect != null && upiDirect.getMerchantVpa() != null && !upiDirect.getMerchantVpa().isBlank())
                 ? upiDirect.getMerchantVpa()
-                : "yb.8120969849@sbi";
+                : "Bharatgenericenterprises@ybl";
         String merchantName = (upiDirect != null && upiDirect.getMerchantName() != null && !upiDirect.getMerchantName().isBlank())
                 ? upiDirect.getMerchantName()
                 : "Bharat Generic Enterprises";
@@ -206,9 +278,9 @@ public class UpiPaymentService {
         String encodedName = URLEncoder.encode(merchantName, StandardCharsets.UTF_8).replace("+", "%20");
         String encodedNote = URLEncoder.encode(note, StandardCharsets.UTF_8).replace("+", "%20");
 
-        // Construct standard NPCI UPI Deep Link intent string:
-        String upiIntentUrl = String.format("upi://pay?pa=%s&pn=%s&mc=%s&am=%d&cu=INR&tn=%s&tr=%s",
-                merchantVpa, encodedName, mcc, amountInr, encodedNote, orderId);
+        // Construct standard NPCI UPI string (omit mismatched mc/tr on P2P/non-PSP VPA to avoid Paytm/GPay risk blocks)
+        String upiIntentUrl = String.format("upi://pay?pa=%s&pn=%s&am=%d&cu=INR&tn=%s",
+                merchantVpa, encodedName, amountInr, encodedNote);
 
         UpiOrder order = UpiOrder.builder()
                 .orderId(orderId)
@@ -275,11 +347,11 @@ public class UpiPaymentService {
             return true;
         }
 
-        // Anti-Tamper 1: Order TTL Expiration Check (30 minutes)
-        if (order.getCreatedAt() != null && order.getCreatedAt().isBefore(OffsetDateTime.now().minusMinutes(30))) {
+        // Anti-Tamper 1: Order TTL Expiration Check (24 hours for Direct Bank UPI)
+        if (order.getCreatedAt() != null && order.getCreatedAt().isBefore(OffsetDateTime.now().minusHours(24))) {
             log.warn("Security Alert: Order {} has expired (created: {})", orderId, order.getCreatedAt());
             order.setStatus(OrderStatus.FAILED);
-            order.setFailureReason("Order expired (30-minute timeout)");
+            order.setFailureReason("Order expired (24-hour timeout)");
             upiOrderRepository.save(order);
             return false;
         }
@@ -315,7 +387,7 @@ public class UpiPaymentService {
         log.info("Successfully confirmed Direct SBI UPI payment for order {}, granted SKU {}", orderId, order.getSku());
 
         var upiDirect = properties.getFeatures().getUpiDirect();
-        String merchantVpa = (upiDirect != null && upiDirect.getMerchantVpa() != null) ? upiDirect.getMerchantVpa() : "yb.8120969849@sbi";
+        String merchantVpa = (upiDirect != null && upiDirect.getMerchantVpa() != null) ? upiDirect.getMerchantVpa() : "Bharatgenericenterprises@ybl";
 
         paymentAuditService.recordEvent(
                 orderId,
@@ -452,6 +524,7 @@ public class UpiPaymentService {
                 case DIRECT_DMS_3X_89:
                     user.setDirectDmsBalance(user.getDirectDmsBalance() + 3);
                     break;
+                case SUPER_SPARK_1:
                 case SUPER_SPARK_19:
                     user.setSparksBalance(user.getSparksBalance() + 1);
                     break;
@@ -506,6 +579,21 @@ public class UpiPaymentService {
                     break;
                 case REVIVE_MATCH_19:
                     // Handled in match revive
+                    break;
+                case SPOTLIGHT_BOOST_79:
+                    user.setBoostsBalance((user.getBoostsBalance() != null ? user.getBoostsBalance() : 0) + 1);
+                    break;
+                case REWIND_PACK_29:
+                    user.setRewindsBalance((user.getRewindsBalance() != null ? user.getRewindsBalance() : 0) + 3);
+                    break;
+                case LIKE_PEEK_49:
+                    user.setLikePeeksBalance((user.getLikePeeksBalance() != null ? user.getLikePeeksBalance() : 0) + 1);
+                    break;
+                case CALL_AUDIO_PACK_39:
+                    user.setAudioCallCredits((user.getAudioCallCredits() != null ? user.getAudioCallCredits() : 0) + 5);
+                    break;
+                case CALL_VIDEO_PACK_79:
+                    user.setVideoCallCredits((user.getVideoCallCredits() != null ? user.getVideoCallCredits() : 0) + 3);
                     break;
             }
             userRepository.save(user);

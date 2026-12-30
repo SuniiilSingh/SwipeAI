@@ -36,7 +36,7 @@ public class User {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @Column(name = "phone_e164", unique = true, nullable = false, length = 20)
+    @Column(name = "phone_e164", unique = true, length = 20)
     private String phoneE164;
 
     @Builder.Default
@@ -103,6 +103,10 @@ public class User {
     @Column(name = "is_incognito")
     private Boolean isIncognito = false;
 
+    @Builder.Default
+    @Column(name = "is_discreet_mode")
+    private Boolean isDiscreetMode = false;
+
     @Column(name = "latitude")
     private Double latitude;
 
@@ -135,11 +139,55 @@ public class User {
     private String email;
 
     @Builder.Default
+    @Column(name = "email_verified")
+    private Boolean emailVerified = false;
+
+    @Builder.Default
+    @Column(name = "auth_provider", length = 30)
+    private String authProvider = "PHONE";
+
+    @Builder.Default
     @Column(name = "marketing_opt_in")
     private Boolean marketingOptIn = false;
 
     @Column(name = "marketing_opt_in_at")
     private OffsetDateTime marketingOptInAt;
+
+    @Column(name = "boost_expiry")
+    private OffsetDateTime boostExpiry;
+
+    @Builder.Default
+    @Column(name = "rewinds_balance")
+    private Integer rewindsBalance = 1;
+
+    @Builder.Default
+    @Column(name = "like_peeks_balance")
+    private Integer likePeeksBalance = 0;
+
+    @Column(name = "referral_code", unique = true, length = 16)
+    private String referralCode;
+
+    @Column(name = "referred_by_user_id")
+    private UUID referredByUserId;
+
+    @Builder.Default
+    @Column(name = "referral_reward_claimed")
+    private Boolean referralRewardClaimed = false;
+
+    @Builder.Default
+    @Column(name = "verified_referral_count")
+    private Integer verifiedReferralCount = 0;
+
+    @Column(name = "last_reengagement_push_at")
+    private OffsetDateTime lastReengagementPushAt;
+
+    @Builder.Default
+    @Column(name = "audio_call_credits")
+    private Integer audioCallCredits = 0;
+
+    @Builder.Default
+    @Column(name = "video_call_credits")
+    private Integer videoCallCredits = 0;
 
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)

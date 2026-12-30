@@ -125,12 +125,14 @@ public class FeatureFlagsProperties {
         private boolean enabled = true;
         private boolean sandbox = true;
         private String appleSharedSecret = "mock_apple_secret";
+        private String googlePackageName = "com.blunderr.dating";
+        private String googleServiceAccountJson = "";
     }
 
     @Data
     public static class UpiDirect {
         private boolean enabled = true;
-        private String merchantVpa = "yb.8120969849@sbi";
+        private String merchantVpa = "Bharatgenericenterprises@ybl";
         private String merchantName = "Bharat Generic Enterprises";
         private String mcc = "5734";
     }

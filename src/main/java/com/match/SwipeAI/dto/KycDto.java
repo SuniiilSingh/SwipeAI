@@ -59,7 +59,7 @@ public class KycDto {
 
         @JsonProperty("simulatePass")
         @JsonAlias({"simulatePass", "isSimulatePass"})
-        private boolean simulatePass = true;
+        private boolean simulatePass = false;
     }
 
     @Data
@@ -73,7 +73,9 @@ public class KycDto {
         private boolean isLiveHuman;
 
         private double livenessScore;
+        private String status;
         private String message;
+        private String selfieUrl;
     }
 
     @Data

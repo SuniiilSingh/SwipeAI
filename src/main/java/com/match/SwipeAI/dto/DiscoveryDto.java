@@ -82,6 +82,7 @@ public class DiscoveryDto {
         private String city;
         private String neighborhood;
         private String microCircle;
+        private boolean isDiscreetMode;
         private List<String> photos;
         private String fullName;
         private String job;
@@ -116,6 +117,10 @@ public class DiscoveryDto {
         private String photosVerificationJson;
         private Boolean isSharedCommunity;
         private List<String> microCircles;
+        private Boolean isBoostActive;
+        private String verifiedOrgName;
+        private String verifiedOrgType;
+        private List<ProfileDto.FriendVouchDto> friendVouches;
     }
 
     @Data

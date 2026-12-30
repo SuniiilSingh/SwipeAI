@@ -28,16 +28,27 @@ public class JwtUtil {
     }
 
     public String generateToken(UUID userId, String phone) {
+        return generateToken(userId, phone, null);
+    }
+
+    public String generateToken(UUID userId, String phone, String email) {
         Date now = new Date();
         Date expiryDate = new Date(now.getTime() + expirationMs);
 
-        return Jwts.builder()
+        var builder = Jwts.builder()
                 .subject(userId.toString())
-                .claim("phone", phone)
                 .issuedAt(now)
                 .expiration(expiryDate)
-                .signWith(key)
-                .compact();
+                .signWith(key);
+
+        if (phone != null && !phone.isBlank()) {
+            builder.claim("phone", phone);
+        }
+        if (email != null && !email.isBlank()) {
+            builder.claim("email", email);
+        }
+
+        return builder.compact();
     }
 
     public UUID extractUserId(String token) {

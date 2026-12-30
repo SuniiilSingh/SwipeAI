@@ -194,6 +194,21 @@ public class Profile {
     @Column(name = "embedding_vector", columnDefinition = "TEXT")
     private String embeddingVector;
 
+    @Column(name = "verified_domain", length = 120)
+    private String verifiedDomain;
+
+    @Column(name = "verified_org_name", length = 100)
+    private String verifiedOrgName;
+
+    @Column(name = "verified_org_type", length = 20)
+    private String verifiedOrgType; // WORK or ALUMNI
+
+    @Column(name = "domain_verified_at")
+    private OffsetDateTime domainVerifiedAt;
+
+    @Column(name = "vouch_token", length = 32, unique = true)
+    private String vouchToken;
+
     @UpdateTimestamp
     @Column(name = "updated_at")
     private OffsetDateTime updatedAt;

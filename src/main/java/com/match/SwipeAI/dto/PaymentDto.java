@@ -104,6 +104,7 @@ public class PaymentDto {
         private String purchaseToken;
         private String orderId;
         private SkuType sku;
+        private Boolean isSubscription;
     }
 
     /**
@@ -222,6 +223,12 @@ public class PaymentDto {
         private int sparksBalance;
         private int boostsBalance;
         private int directDmsBalance;
+        private int rewindsBalance;
+        private int likePeeksBalance;
+        private int audioCallCredits;
+        private int videoCallCredits;
+        private boolean boostActive;
+        private String boostExpiry;
         private boolean hasActivePass;
         private String passExpiryDate;
         private Long passExpiryDaysLeft;

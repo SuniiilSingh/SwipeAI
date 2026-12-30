@@ -24,6 +24,9 @@ public class ShadowShieldService {
     private final UserContactShieldRepository shieldRepository;
 
     public String hashPhoneNumber(String rawPhoneNumber) {
+        if (rawPhoneNumber == null || rawPhoneNumber.isBlank()) {
+            return "";
+        }
         String serverPepper = properties.getSecurity().getServerPepper();
         String normalized = rawPhoneNumber.replaceAll("[^0-9]", "");
         if (normalized.length() > 10) {
@@ -139,17 +142,21 @@ public class ShadowShieldService {
         }
 
         // 4. Query Contact Hash: Is candidate's phone in viewer's shield?
-        String candidatePhoneHash = hashPhoneNumber(candidate.getPhoneE164());
-        if (shieldRepository.existsByUserIdAndContactPhoneHash(viewer.getId(), candidatePhoneHash)) {
-            log.debug("Candidate {} found in viewer {}'s contact shield", candidate.getId(), viewer.getId());
-            return true;
+        if (candidate.getPhoneE164() != null && !candidate.getPhoneE164().isBlank()) {
+            String candidatePhoneHash = hashPhoneNumber(candidate.getPhoneE164());
+            if (!candidatePhoneHash.isBlank() && shieldRepository.existsByUserIdAndContactPhoneHash(viewer.getId(), candidatePhoneHash)) {
+                log.debug("Candidate {} found in viewer {}'s contact shield", candidate.getId(), viewer.getId());
+                return true;
+            }
         }
 
         // 5. Symmetric Check: Is viewer in candidate's shield?
-        String viewerPhoneHash = hashPhoneNumber(viewer.getPhoneE164());
-        if (shieldRepository.existsByUserIdAndContactPhoneHash(candidate.getId(), viewerPhoneHash)) {
-            log.debug("Viewer {} found in candidate {}'s contact shield", viewer.getId(), candidate.getId());
-            return true;
+        if (viewer.getPhoneE164() != null && !viewer.getPhoneE164().isBlank()) {
+            String viewerPhoneHash = hashPhoneNumber(viewer.getPhoneE164());
+            if (!viewerPhoneHash.isBlank() && shieldRepository.existsByUserIdAndContactPhoneHash(candidate.getId(), viewerPhoneHash)) {
+                log.debug("Viewer {} found in candidate {}'s contact shield", viewer.getId(), candidate.getId());
+                return true;
+            }
         }
 
         return false;

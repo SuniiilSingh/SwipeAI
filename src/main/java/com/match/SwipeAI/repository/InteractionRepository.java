@@ -19,6 +19,7 @@ public interface InteractionRepository extends JpaRepository<Interaction, Long> 
     List<Interaction> findByTargetIdAndActionType(UUID targetId, ActionType actionType);
     List<Interaction> findByTargetIdAndActionTypeInOrderByCreatedAtDesc(UUID targetId, java.util.Collection<ActionType> actionTypes);
     List<Interaction> findByActorId(UUID actorId);
+    Optional<Interaction> findTopByActorIdAndActionTypeOrderByCreatedAtDesc(UUID actorId, ActionType actionType);
     long countByActorIdAndCreatedAtAfter(UUID actorId, OffsetDateTime since);
 
     @org.springframework.data.jpa.repository.Query("SELECT COUNT(i) FROM Interaction i WHERE i.actorId = :actorId AND i.commentText IS NOT NULL AND TRIM(i.commentText) <> '' AND i.createdAt >= :since")

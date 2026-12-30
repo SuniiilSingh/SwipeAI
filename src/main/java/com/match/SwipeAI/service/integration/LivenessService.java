@@ -35,18 +35,26 @@ public class LivenessService {
             return KycDto.LivenessResponse.builder()
                     .isLiveHuman(motionResult.isLiveHuman())
                     .livenessScore(motionResult.getLivenessScore())
+                    .status(motionResult.getStatus())
                     .message(motionResult.getMessage())
                     .build();
         }
 
-        // Fallback for automated unit tests or explicit Dev Quick Pass when 3 camera frames are not provided
-        double score = request.isSimulatePass() ? 0.98 : 0.45;
-        boolean isLive = score >= 0.85;
+        // Only simulate pass when explicitly requested for automated unit tests / dev quick pass
+        if (request.isSimulatePass()) {
+            return KycDto.LivenessResponse.builder()
+                    .isLiveHuman(true)
+                    .livenessScore(0.98)
+                    .status("VERIFIED")
+                    .message("3D Biometric Liveness verified (simulated).")
+                    .build();
+        }
 
         return KycDto.LivenessResponse.builder()
-                .isLiveHuman(isLive)
-                .livenessScore(score)
-                .message(isLive ? "3D Biometric Liveness verified. 0% Deepfake detected." : "Liveness check failed. Please turn head slowly.")
+                .isLiveHuman(false)
+                .livenessScore(0.25)
+                .status("MISSING_FRAMES")
+                .message("Camera frames are required for 3D biometric liveness verification.")
                 .build();
     }
 }

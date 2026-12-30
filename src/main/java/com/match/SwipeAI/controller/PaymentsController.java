@@ -1,6 +1,7 @@
 package com.match.SwipeAI.controller;
 
 import com.match.SwipeAI.dto.PaymentDto;
+import com.match.SwipeAI.model.UpiOrder;
 import com.match.SwipeAI.model.User;
 import com.match.SwipeAI.repository.PaymentExecutionLogRepository;
 import com.match.SwipeAI.repository.UserRepository;
@@ -12,6 +13,7 @@ import com.match.SwipeAI.service.integration.UpiPaymentService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -38,6 +40,9 @@ public class PaymentsController {
     private final com.match.SwipeAI.repository.ProfileRepository profileRepository;
     private final PaymentExecutionLogRepository paymentExecutionLogRepository;
     private final com.match.SwipeAI.repository.UpiOrderRepository upiOrderRepository;
+
+    @org.springframework.beans.factory.annotation.Value("${spring.profiles.active:prod}")
+    private String activeProfile;
 
     /**
      * Retrieve active membership plan, credit balances, and order history for the current user.
@@ -123,12 +128,19 @@ public class PaymentsController {
                     .toList();
         }
 
+        boolean isBoostActive = user.getBoostExpiry() != null && user.getBoostExpiry().isAfter(java.time.OffsetDateTime.now());
         PaymentDto.ActivePlanResponse response = PaymentDto.ActivePlanResponse.builder()
                 .activePlanName(planName)
                 .planStatus(planStatus)
                 .sparksBalance(user.getSparksBalance() != null ? user.getSparksBalance() : 0)
                 .boostsBalance(user.getBoostsBalance() != null ? user.getBoostsBalance() : 0)
                 .directDmsBalance(user.getDirectDmsBalance() != null ? user.getDirectDmsBalance() : 0)
+                .rewindsBalance(user.getRewindsBalance() != null ? user.getRewindsBalance() : 0)
+                .likePeeksBalance(user.getLikePeeksBalance() != null ? user.getLikePeeksBalance() : 0)
+                .audioCallCredits(user.getAudioCallCredits() != null ? user.getAudioCallCredits() : 0)
+                .videoCallCredits(user.getVideoCallCredits() != null ? user.getVideoCallCredits() : 0)
+                .boostActive(isBoostActive)
+                .boostExpiry(isBoostActive ? user.getBoostExpiry().toString() : null)
                 .hasActivePass(hasPass)
                 .passExpiryDate(passExpiryStr)
                 .passExpiryDaysLeft(daysLeft)
@@ -198,6 +210,10 @@ public class PaymentsController {
             @AuthenticationPrincipal UUID userId,
             @PathVariable String orderId,
             HttpServletRequest httpRequest) {
+        if ("prod".equalsIgnoreCase(activeProfile)) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    HttpStatus.FORBIDDEN, "Payment test simulation endpoints are strictly disabled in production.");
+        }
         String clientIp = extractClientIp(httpRequest);
         String userAgent = extractUserAgent(httpRequest);
 
@@ -217,7 +233,7 @@ public class PaymentsController {
     }
 
     /**
-     * Confirm Direct SBI UPI Payment (yb.8120969849@sbi / Bharat Generic Enterprises).
+     * Confirm Direct UPI Payment (Bharatgenericenterprises@ybl / Bharat Generic Enterprises).
      * Accepts orderId and client-side bank transaction reference/UTR.
      */
     @com.match.SwipeAI.annotation.TrackPaymentTransaction(action = "CONFIRM_DIRECT_UPI")
@@ -308,6 +324,10 @@ public class PaymentsController {
     @PostMapping("/cashfree/test-confirm/{orderId}")
     public ResponseEntity<Map<String, String>> testConfirmCashfreeOrder(
             @PathVariable String orderId) {
+        if ("prod".equalsIgnoreCase(activeProfile)) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    HttpStatus.FORBIDDEN, "Payment test simulation endpoints are strictly disabled in production.");
+        }
         boolean processed = cashfreePaymentService.testConfirmCashfreeOrder(orderId);
         return ResponseEntity.ok(Map.of(
                 "status", processed ? "success" : "failed",
@@ -321,7 +341,20 @@ public class PaymentsController {
      */
     @GetMapping("/audit/orders/{orderId}")
     public ResponseEntity<PaymentDto.PaymentAuditTimelineDto> getOrderAuditTimeline(
-            @PathVariable String orderId) {
+            @AuthenticationPrincipal UUID userId,
+            @PathVariable String orderId,
+            HttpServletRequest request) {
+        String adminToken = request.getHeader("X-Admin-Token");
+        UpiOrder order = upiOrderRepository.findByOrderId(orderId).orElse(null);
+        if (order == null) {
+            return ResponseEntity.notFound().build();
+        }
+        boolean isOwner = userId != null && userId.equals(order.getUserId());
+        boolean hasAdmin = adminToken != null && !adminToken.isBlank();
+        if (!isOwner && !hasAdmin) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    HttpStatus.FORBIDDEN, "Access denied: Unauthorized to view payment audit log.");
+        }
         return ResponseEntity.ok(paymentAuditService.getOrderAuditTimeline(orderId));
     }
 
@@ -366,28 +399,47 @@ public class PaymentsController {
     }
 
     /**
-     * Web Checkout: Look up BlunderR profile by mobile phone number.
+     * Web Checkout: Look up BlunderR profile by mobile phone number or registered email address.
      */
-    @GetMapping("/web/lookup-phone")
-    public ResponseEntity<Map<String, Object>> lookupPhone(@RequestParam String phone) {
-        String normalizedPhone = normalizePhone(phone);
-        User user = userRepository.findByPhoneE164(normalizedPhone).orElse(null);
-        if (user == null && !normalizedPhone.startsWith("+91") && normalizedPhone.length() == 10) {
-            user = userRepository.findByPhoneE164("+91" + normalizedPhone).orElse(null);
+    @GetMapping({"/web/lookup-phone", "/web/lookup-account"})
+    public ResponseEntity<Map<String, Object>> lookupPhone(
+            @RequestParam(name = "phone", required = false) String phone,
+            @RequestParam(name = "email", required = false) String email,
+            @RequestParam(name = "account", required = false) String account) {
+        String query = account != null && !account.isBlank() ? account.trim() :
+                (email != null && !email.isBlank() ? email.trim() :
+                        (phone != null ? phone.trim() : ""));
+
+        if (query.isBlank()) {
+            return ResponseEntity.badRequest().body(Map.of(
+                    "found", false,
+                    "message", "Please enter your registered mobile number or email address."
+            ));
+        }
+
+        User user = null;
+        if (query.contains("@")) {
+            user = userRepository.findByEmailIgnoreCase(query.toLowerCase()).orElse(null);
+        } else {
+            String normalizedPhone = normalizePhone(query);
+            user = userRepository.findByPhoneE164(normalizedPhone).orElse(null);
+            if (user == null && !normalizedPhone.startsWith("+91") && normalizedPhone.length() == 10) {
+                user = userRepository.findByPhoneE164("+91" + normalizedPhone).orElse(null);
+            }
         }
 
         if (user == null) {
             return ResponseEntity.ok(Map.of(
                     "found", false,
-                    "phone", normalizedPhone,
-                    "message", "Phone number not registered on BlunderR yet."
+                    "account", query,
+                    "message", (query.contains("@") ? "Email address" : "Mobile number") + " is not registered on BlunderR yet."
             ));
         }
 
         com.match.SwipeAI.model.Profile profile = profileRepository.findById(user.getId()).orElse(null);
         String displayName = (profile != null && profile.getDisplayName() != null && !profile.getDisplayName().isBlank())
                 ? profile.getDisplayName()
-                : "BlunderR Member";
+                : (user.getEmail() != null ? user.getEmail().split("@")[0] : "BlunderR Member");
         String photo = (profile != null && profile.getPhoto1() != null) ? profile.getPhoto1() : "";
         String city = (profile != null && profile.getCity() != null) ? profile.getCity() : "";
         boolean isFaceVerified = Boolean.TRUE.equals(user.getFaceVerified());
@@ -395,7 +447,8 @@ public class PaymentsController {
         Map<String, Object> res = new java.util.LinkedHashMap<>();
         res.put("found", true);
         res.put("userId", user.getId().toString());
-        res.put("phone", user.getPhoneE164());
+        res.put("phone", user.getPhoneE164() != null ? user.getPhoneE164() : "");
+        res.put("email", user.getEmail() != null ? user.getEmail() : "");
         res.put("displayName", displayName);
         res.put("photo", photo);
         res.put("city", city);
@@ -417,6 +470,8 @@ public class PaymentsController {
             @RequestBody Map<String, String> request,
             HttpServletRequest httpRequest) {
         String phone = request.get("phone");
+        String email = request.get("email");
+        String account = request.get("account");
         String skuStr = request.get("sku");
         if (skuStr == null || skuStr.isBlank()) {
             return ResponseEntity.badRequest().build();
@@ -436,14 +491,22 @@ public class PaymentsController {
             } catch (Exception ignored) {}
         }
 
-        if (userId == null && phone != null && !phone.isBlank()) {
-            String normalizedPhone = normalizePhone(phone);
-            User user = userRepository.findByPhoneE164(normalizedPhone).orElse(null);
-            if (user == null && !normalizedPhone.startsWith("+91") && normalizedPhone.length() == 10) {
-                user = userRepository.findByPhoneE164("+91" + normalizedPhone).orElse(null);
-            }
-            if (user != null) {
-                userId = user.getId();
+        if (userId == null) {
+            String query = account != null && !account.isBlank() ? account.trim() :
+                    (email != null && !email.isBlank() ? email.trim() :
+                            (phone != null ? phone.trim() : ""));
+            if (!query.isBlank()) {
+                if (query.contains("@")) {
+                    User user = userRepository.findByEmailIgnoreCase(query.toLowerCase()).orElse(null);
+                    if (user != null) userId = user.getId();
+                } else {
+                    String normalizedPhone = normalizePhone(query);
+                    User user = userRepository.findByPhoneE164(normalizedPhone).orElse(null);
+                    if (user == null && !normalizedPhone.startsWith("+91") && normalizedPhone.length() == 10) {
+                        user = userRepository.findByPhoneE164("+91" + normalizedPhone).orElse(null);
+                    }
+                    if (user != null) userId = user.getId();
+                }
             }
         }
 
@@ -468,6 +531,8 @@ public class PaymentsController {
         String orderId = request.get("orderId");
         String utr = request.get("utr");
         String phone = request.get("phone");
+        String email = request.get("email");
+        String account = request.get("account");
         if (orderId == null || orderId.isBlank()) {
             return ResponseEntity.badRequest().body(Map.of("status", "failed", "message", "Missing orderId"));
         }
@@ -481,11 +546,19 @@ public class PaymentsController {
         }
 
         var order = optionalOrder.get();
-        if (phone != null && !phone.isBlank()) {
-            String normalizedPhone = normalizePhone(phone);
-            User user = userRepository.findByPhoneE164(normalizedPhone).orElse(null);
-            if (user == null && !normalizedPhone.startsWith("+91") && normalizedPhone.length() == 10) {
-                user = userRepository.findByPhoneE164("+91" + normalizedPhone).orElse(null);
+        String query = account != null && !account.isBlank() ? account.trim() :
+                (email != null && !email.isBlank() ? email.trim() :
+                        (phone != null ? phone.trim() : ""));
+        if (!query.isBlank()) {
+            User user = null;
+            if (query.contains("@")) {
+                user = userRepository.findByEmailIgnoreCase(query.toLowerCase()).orElse(null);
+            } else {
+                String normalizedPhone = normalizePhone(query);
+                user = userRepository.findByPhoneE164(normalizedPhone).orElse(null);
+                if (user == null && !normalizedPhone.startsWith("+91") && normalizedPhone.length() == 10) {
+                    user = userRepository.findByPhoneE164("+91" + normalizedPhone).orElse(null);
+                }
             }
             if (user != null && !user.getId().equals(order.getUserId())) {
                 order.setUserId(user.getId());
@@ -511,12 +584,30 @@ public class PaymentsController {
             return ResponseEntity.notFound().build();
         }
         var order = optionalOrder.get();
-        return ResponseEntity.ok(Map.of(
-                "orderId", order.getOrderId(),
-                "status", order.getStatus().name(),
-                "sku", order.getSku() != null ? order.getSku().name() : "",
-                "amountInr", order.getAmountPaise() != null ? order.getAmountPaise() / 100 : 0
-        ));
+        Map<String, Object> map = new java.util.LinkedHashMap<>();
+        map.put("orderId", order.getOrderId());
+        map.put("status", order.getStatus().name());
+        map.put("sku", order.getSku() != null ? order.getSku().name() : "");
+        map.put("skuTitle", order.getSku() != null ? order.getSku().getDescription() : "");
+        map.put("amountInr", order.getAmountPaise() != null ? order.getAmountPaise() / 100 : 0);
+        map.put("capturedAt", order.getCapturedAt() != null ? order.getCapturedAt().toString() : "");
+        map.put("paymentId", order.getPaymentId() != null ? order.getPaymentId() : "");
+
+        if (order.getUserId() != null) {
+            userRepository.findById(order.getUserId()).ifPresent(user -> {
+                map.put("phone", user.getPhoneE164());
+                map.put("hasActivePass", Boolean.TRUE.equals(user.getHasActivePass()));
+                map.put("passExpiry", user.getPassExpiry() != null ? user.getPassExpiry().toString() : "");
+                map.put("sparksBalance", user.getSparksBalance() != null ? user.getSparksBalance() : 0);
+                map.put("boostsBalance", user.getBoostsBalance() != null ? user.getBoostsBalance() : 0);
+                map.put("directDmsBalance", user.getDirectDmsBalance() != null ? user.getDirectDmsBalance() : 0);
+                profileRepository.findById(user.getId()).ifPresent(prof -> {
+                    map.put("displayName", prof.getDisplayName());
+                    map.put("photo", prof.getPhoto1());
+                });
+            });
+        }
+        return ResponseEntity.ok(map);
     }
 
     private String normalizePhone(String phone) {

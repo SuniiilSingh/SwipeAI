@@ -27,10 +27,13 @@ public class ChatService {
     private final ChatMessageRepository chatMessageRepository;
     private final MatchRepository matchRepository;
     private final ProfileRepository profileRepository;
+    private final UserRepository userRepository;
     private final NudityDetectorService nudityDetectorService;
     private final MatchKarmaService karmaService;
     private final ChatWebSocketHandler webSocketHandler;
     private final PushNotificationService pushNotificationService;
+
+    private static final int DAILY_MESSAGE_LIMIT = 20;
 
     @Transactional
     public List<ChatDto.ChatMessageResponse> getMessages(UUID matchId, UUID currentUserId) {
@@ -113,6 +116,16 @@ public class ChatService {
         // Strict Match Lounge Authorization
         if (!match.getUserAId().equals(senderId) && !match.getUserBId().equals(senderId)) {
             throw new AccessDeniedException("Access denied: You are not authorized to send messages in this lounge.");
+        }
+
+        // Daily Free Message Cap: 20 messages/day for free users; unlimited for VIP
+        User sender = userRepository.findById(senderId).orElse(null);
+        if (sender == null || !Boolean.TRUE.equals(sender.getHasActivePass())) {
+            OffsetDateTime startOfDay = OffsetDateTime.now().withHour(0).withMinute(0).withSecond(0);
+            long messagesSentToday = chatMessageRepository.countBySenderIdAndCreatedAtAfter(senderId, startOfDay);
+            if (messagesSentToday >= DAILY_MESSAGE_LIMIT) {
+                throw new IllegalStateException("You have exhausted your free daily limit of 20 messages. If you want to continue chatting, unlock BlunderR VIP or a Weekend Pass!");
+            }
         }
 
         UUID recipientId = match.getUserAId().equals(senderId) ? match.getUserBId() : match.getUserAId();

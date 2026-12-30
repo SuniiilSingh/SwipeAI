@@ -32,8 +32,13 @@ public class LiveKitCallingService {
      */
     public CallingDto.VirtualChaiSessionResponse createCallingSession(
             UUID matchId, UUID callerId, String callerName, String recipientName, boolean isVideo) {
-        boolean live = properties.getFeatures().getLivekit().isEnabled();
         String roomName = "chai_room_" + matchId.toString().substring(0, 8);
+        return createCallingSession(matchId, roomName, callerId, callerName, recipientName, isVideo);
+    }
+
+    public CallingDto.VirtualChaiSessionResponse createCallingSession(
+            UUID matchId, String roomName, UUID callerId, String callerName, String recipientName, boolean isVideo) {
+        boolean live = properties.getFeatures().getLivekit().isEnabled();
         String token;
 
         String host = properties.getFeatures().getLivekit().getHost();
@@ -43,7 +48,6 @@ public class LiveKitCallingService {
         if (live && apiSecret != null && !apiSecret.isBlank()) {
             log.info("[FEATURE_FLAG: LiveKit LIVE] Generating WebRTC JWT token for match: {}, caller: {}, isVideo: {}", matchId, callerName, isVideo);
             try {
-                // Ensure secret has at least 32 bytes for HS256
                 String paddedSecret = apiSecret.length() < 32
                         ? (apiSecret + "________________________________").substring(0, 32)
                         : apiSecret;
@@ -56,7 +60,7 @@ public class LiveKitCallingService {
                 videoGrants.put("canSubscribe", true);
 
                 Date now = new Date();
-                Date expiry = new Date(now.getTime() + 6 * 3600 * 1000); // 6 hours validity
+                Date expiry = new Date(now.getTime() + 5 * 60 * 1000L); // 5-minute ephemeral call token
 
                 token = Jwts.builder()
                         .header()

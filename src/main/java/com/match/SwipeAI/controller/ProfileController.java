@@ -102,6 +102,66 @@ public class ProfileController {
         return ResponseEntity.ok(Map.of("status", "success", "message", "Meme DNA profile updated."));
     }
 
+    @GetMapping("/referral")
+    public ResponseEntity<Map<String, Object>> getReferralSummary(@AuthenticationPrincipal UUID userId) {
+        return ResponseEntity.ok(profileService.getReferralSummary(userId));
+    }
+
+    @PostMapping("/referral/apply")
+    public ResponseEntity<Map<String, Object>> applyReferralCode(
+            @AuthenticationPrincipal UUID userId,
+            @RequestBody Map<String, String> body) {
+        Map<String, Object> result = profileService.applyReferralCode(userId, body != null ? body.get("code") : null);
+        if (Boolean.FALSE.equals(result.get("success"))) {
+            return ResponseEntity.badRequest().body(result);
+        }
+        return ResponseEntity.ok(result);
+    }
+
+    @PostMapping("/domain-badge/send-otp")
+    public ResponseEntity<Map<String, Object>> sendDomainBadgeOtp(
+            @AuthenticationPrincipal UUID userId,
+            @RequestBody Map<String, String> body) {
+        String email = body != null ? body.get("email") : null;
+        String orgName = body != null ? body.get("orgNameOverride") : null;
+        return ResponseEntity.ok(profileService.sendDomainBadgeOtp(userId, email, orgName));
+    }
+
+    @PostMapping("/domain-badge/verify")
+    public ResponseEntity<Map<String, Object>> verifyDomainBadgeOtp(
+            @AuthenticationPrincipal UUID userId,
+            @RequestBody Map<String, String> body) {
+        String email = body != null ? body.get("email") : null;
+        String otp = body != null ? body.get("otp") : null;
+        String orgName = body != null ? body.get("orgNameOverride") : null;
+        Map<String, Object> result = profileService.verifyDomainBadgeOtp(userId, email, otp, orgName);
+        if (Boolean.FALSE.equals(result.get("success"))) {
+            return ResponseEntity.badRequest().body(result);
+        }
+        return ResponseEntity.ok(result);
+    }
+
+    @DeleteMapping("/domain-badge")
+    public ResponseEntity<Map<String, Object>> clearDomainBadge(@AuthenticationPrincipal UUID userId) {
+        profileService.clearDomainBadge(userId);
+        return ResponseEntity.ok(Map.of("success", true, "message", "Organization badge unlinked."));
+    }
+
+    @GetMapping("/vouches")
+    public ResponseEntity<Map<String, Object>> getMyVouches(@AuthenticationPrincipal UUID userId) {
+        return ResponseEntity.ok(profileService.getMyVouches(userId));
+    }
+
+    @DeleteMapping("/vouches/{vouchId}")
+    public ResponseEntity<Map<String, Object>> deleteMyVouch(
+            @AuthenticationPrincipal UUID userId,
+            @PathVariable UUID vouchId) {
+        boolean deleted = profileService.deleteMyVouch(userId, vouchId);
+        return deleted
+                ? ResponseEntity.ok(Map.of("success", true))
+                : ResponseEntity.status(404).body(Map.of("success", false, "message", "Vouch not found."));
+    }
+
     /**
      * Generate modern Cosmic Chemistry 2.0 astrological synergy report and vibe card.
      *

@@ -165,8 +165,8 @@ public class R2StorageService {
         }
 
         try {
-            Path target = localStorageDir.resolve(fileId);
-            if (Files.exists(target)) {
+            Path target = localStorageDir.resolve(fileId).normalize();
+            if (target.startsWith(localStorageDir.normalize()) && Files.exists(target)) {
                 Files.delete(target);
                 deleted = true;
                 log.info("Deleted {} from local storage", fileId);

@@ -36,6 +36,8 @@ public class SafeDateDto {
         private Long safeSpotId;
         private UUID matchId;
         private List<String> emergencyContacts;
+        private String guardianName;
+        private Integer durationMinutes;
         private String meetingNotes;
     }
 
@@ -47,8 +49,11 @@ public class SafeDateDto {
         private String trackingSessionId;
         private String trackingUrl; // Dynamic link shared with emergency contacts
         private String cafeName;
+        private String cafeAddress;
         private String discountCoupon;
-        private String status; // ACTIVE, ALERT
+        private String status; // ACTIVE, SAFE, SOS_TRIGGERED
+        private Integer durationMinutes;
+        private String expiresAt;
         private String message;
     }
 }

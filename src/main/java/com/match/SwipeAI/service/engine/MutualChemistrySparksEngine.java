@@ -3,6 +3,7 @@ package com.match.SwipeAI.service.engine;
 import com.match.SwipeAI.dto.MatchDto;
 import com.match.SwipeAI.enums.DietaryPreference;
 import com.match.SwipeAI.enums.LivingStatus;
+import com.match.SwipeAI.model.FriendVouch;
 import com.match.SwipeAI.model.Profile;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -30,82 +31,108 @@ public class MutualChemistrySparksEngine {
      * @return List of 3 tailored conversation starters
      */
     public List<String> generateMutualSparks(Profile viewerProfile, Profile candidateProfile, MatchDto.IcebreakerQuizDto quiz) {
+        return generatePersonalizedOpeners(viewerProfile, candidateProfile, quiz, List.of(), 3);
+    }
+
+    public List<String> generateDiscoveryOpeners(Profile viewerProfile, Profile candidateProfile, List<FriendVouch> vouches) {
+        return generatePersonalizedOpeners(viewerProfile, candidateProfile, null, vouches != null ? vouches : List.of(), 4);
+    }
+
+    public List<String> generatePersonalizedOpeners(
+            Profile viewerProfile,
+            Profile candidateProfile,
+            MatchDto.IcebreakerQuizDto quiz,
+            List<FriendVouch> vouches,
+            int maxCount) {
         List<String> sparks = new ArrayList<>();
         String candidateName = (candidateProfile != null && candidateProfile.getDisplayName() != null && !candidateProfile.getDisplayName().isBlank())
-                ? candidateProfile.getDisplayName()
+                ? candidateProfile.getDisplayName().trim()
                 : "Match";
 
         if (candidateProfile == null) {
             return List.of(
-                    "Hey " + candidateName + "! What's the soundtrack to your current week?",
-                    "Filter coffee or cutting chai on a lazy evening?",
-                    "What's one thing that always makes you smile?"
+                    "Hey " + candidateName + "! Chai person ya filter coffee team?",
+                    "Weekend mein Nandi Hills sunrise ya Sunday brunch?",
+                    "Quick test: Momos with spicy red chutney — yes or non-negotiable?"
             );
         }
 
-        // 1. Icebreaker Quiz Agreement (Highest priority when available)
+        // 1. Icebreaker Quiz Agreement
         if (quiz != null && quiz.isCompleted()) {
             String quizSpark = generateQuizSpark(quiz, candidateName);
-            if (quizSpark != null) {
-                sparks.add(quizSpark);
+            if (quizSpark != null) sparks.add(quizSpark);
+        }
+
+        // 2. Friend Vouch Callback
+        if (vouches != null && !vouches.isEmpty()) {
+            FriendVouch top = vouches.get(0);
+            sparks.add(String.format("Your friend %s vouched '%s' for you — ab yeh claim live test karna padega 😂",
+                    top.getAuthorName(), top.getVouchTag()));
+        }
+
+        // 3. Voice Prompt Callback
+        if (candidateProfile.getVoicePromptText() != null && !candidateProfile.getVoicePromptText().isBlank()) {
+            String topic = candidateProfile.getVoicePromptText().trim();
+            if (topic.length() > 48) topic = topic.substring(0, 45) + "...";
+            sparks.add(String.format("Heard your voice note about \"%s\" — solid 10/10 storytelling %s!", topic, candidateName));
+        }
+
+        // 4. Verified Org / Alumni Badge Callback
+        if (candidateProfile.getVerifiedOrgName() != null && !candidateProfile.getVerifiedOrgName().isBlank()) {
+            if ("ALUMNI".equalsIgnoreCase(candidateProfile.getVerifiedOrgType())) {
+                sparks.add(String.format("🎓 %s alumni! Campus canteen ki kaunsi dish abhi bhi miss hoti hai?", candidateProfile.getVerifiedOrgName()));
+            } else {
+                sparks.add(String.format("🏢 Verified @ %s! Post-work cutting chai unwind kahan hota hai?", candidateProfile.getVerifiedOrgName()));
             }
         }
 
-        // 2. Shared Interests & Hobbies Overlap
+        // 5. Shared Interests & Hobbies Overlap
         if (viewerProfile != null) {
             List<String> sharedInterests = findCommonInterests(viewerProfile, candidateProfile);
             if (!sharedInterests.isEmpty()) {
-                String topInterest = sharedInterests.get(0);
-                sparks.add(createInterestSpark(topInterest, candidateName));
-                if (sharedInterests.size() > 1 && sparks.size() < 3) {
-                    sparks.add(createInterestSpark(sharedInterests.get(1), candidateName));
-                }
+                sparks.add(createInterestSpark(sharedInterests.get(0), candidateName));
             }
         }
 
-        // 3. Dietary & Lifestyle Compatibility
-        if (viewerProfile != null && sparks.size() < 3) {
-            String lifestyleSpark = generateLifestyleSpark(viewerProfile, candidateProfile, candidateName);
-            if (lifestyleSpark != null) {
-                sparks.add(lifestyleSpark);
-            }
-        }
-
-        // 4. Candidate Prompt Answer Highlight
-        if (sparks.size() < 3 && candidateProfile.getProfilePromptAnswer() != null && !candidateProfile.getProfilePromptAnswer().isBlank()) {
+        // 6. Candidate Prompt Answer Highlight
+        if (candidateProfile.getProfilePromptAnswer() != null && !candidateProfile.getProfilePromptAnswer().isBlank()) {
             String q = candidateProfile.getProfilePromptQuestion() != null ? candidateProfile.getProfilePromptQuestion() : "Your prompt";
             String ans = candidateProfile.getProfilePromptAnswer().trim();
-            if (ans.length() > 60) ans = ans.substring(0, 57) + "...";
-            sparks.add(String.format("Loved your answer to \"%s\": '%s' — let's debate that!", q, ans));
+            if (ans.length() > 55) ans = ans.substring(0, 52) + "...";
+            sparks.add(String.format("Loved your answer to \"%s\" ('%s') — full story over coffee?", q, ans));
         }
 
-        // 5. Career & Location Context
-        if (sparks.size() < 3 && candidateProfile.getOccupation() != null && !candidateProfile.getOccupation().isBlank()) {
-            String companyStr = (candidateProfile.getCompany() != null && !candidateProfile.getCompany().isBlank())
-                    ? " @ " + candidateProfile.getCompany()
-                    : "";
-            sparks.add(String.format("Working as %s%s sounds exciting! What's the coolest project you're tackling right now?",
-                    candidateProfile.getOccupation(), companyStr));
+        // 7. Meme DNA Callback
+        if (candidateProfile.getSelectedMemeTitle() != null && !candidateProfile.getSelectedMemeTitle().isBlank()) {
+            sparks.add(String.format("'%s' meme pasand hai? Certified green flag humor %s 🔥",
+                    candidateProfile.getSelectedMemeTitle().trim(), candidateName));
         }
 
-        // 6. City / Neighborhood Spark
-        if (sparks.size() < 3) {
-            String city = candidateProfile.getCity() != null && !candidateProfile.getCity().isBlank()
-                    ? candidateProfile.getCity()
-                    : (candidateProfile.getLocation() != null && !candidateProfile.getLocation().isBlank() ? candidateProfile.getLocation() : "Bangalore");
-            sparks.add(String.format("If we were grabbing chai or coffee in %s right now, what's your go-to spot?", city));
+        // 8. Dietary & Lifestyle Match
+        if (viewerProfile != null) {
+            String lifestyleSpark = generateLifestyleSpark(viewerProfile, candidateProfile, candidateName);
+            if (lifestyleSpark != null) sparks.add(lifestyleSpark);
         }
 
-        // 7. General High-Vibe Fallbacks
-        if (sparks.size() < 3) {
-            sparks.add(String.format("10/10 energy on your profile, %s! What made you smile today?", candidateName));
-        }
-        if (sparks.size() < 3) {
-            sparks.add("Rameshwaram Cafe vs CTR — which side of the Indiranagar butter dosa debate are you on?");
+        // 9. City / Micro-Circle Local Hinglish Openers
+        String city = candidateProfile.getCity() != null && !candidateProfile.getCity().isBlank()
+                ? candidateProfile.getCity().trim()
+                : (candidateProfile.getLocation() != null && !candidateProfile.getLocation().isBlank() ? candidateProfile.getLocation().trim() : "Bengaluru");
+        String cityLower = city.toLowerCase();
+        if (cityLower.contains("bengaluru") || cityLower.contains("bangalore")) {
+            sparks.add("Rameshwaram ghee podi idli ya CTR masala dosa — Indiranagar/Malleshwaram pick batao ☕");
+        } else if (cityLower.contains("mumbai")) {
+            sparks.add("Bandra coffee walk ya Marine Drive sunset chai — Mumbai weekend plan kya rehta hai? 🌊");
+        } else if (cityLower.contains("delhi") || cityLower.contains("gurgaon") || cityLower.contains("noida")) {
+            sparks.add("CP ke chhole bhature ya Hauz Khas indie cafe — Delhi winter mein kaunsi team? 🥟");
+        } else {
+            sparks.add(String.format("Agar abhi %s mein cutting chai break lena ho, tumhara go-to adda kaunsa hai?", city));
         }
 
-        // Return exactly top 3 unique sparks
-        return sparks.stream().distinct().limit(3).collect(Collectors.toList());
+        sparks.add(String.format("Vibe check %s: spontaneous long drive playlist ya 2-hour deep cafe yap session?", candidateName));
+        sparks.add(String.format("10/10 energy on your profile %s — what's one green flag your friends always mention?", candidateName));
+
+        return sparks.stream().distinct().limit(Math.max(1, maxCount)).collect(Collectors.toList());
     }
 
     private String generateQuizSpark(MatchDto.IcebreakerQuizDto quiz, String candidateName) {

@@ -40,6 +40,7 @@ public class MatchService {
     private final MutualChemistrySparksEngine mutualChemistrySparksEngine;
     private final MatchKarmaService karmaService;
     private final DiscoveryService discoveryService;
+    private final FriendVouchRepository friendVouchRepository;
     private final PushNotificationService pushNotificationService;
     private final SupportTicketRepository supportTicketRepository;
     private final UserReportRepository userReportRepository;
@@ -125,11 +126,8 @@ public class MatchService {
         UUID otherUserId = isUserA ? match.getUserBId() : match.getUserAId();
         Profile myProfile = profileRepository.findById(userId).orElse(null);
         Profile otherProfile = profileRepository.findById(otherUserId).orElse(null);
-        // === AI WINGMAN (COMMENTED OUT AS OF NOW) ===
-        // List<String> sparks = aiWingmanService.generateConversationSparks(myProfile, otherProfile);
-
-        // === ALTERNATIVE 1: MUTUAL CHEMISTRY SPARKS ENGINE ===
-        List<String> sparks = mutualChemistrySparksEngine.generateMutualSparks(myProfile, otherProfile, quiz);
+        List<FriendVouch> vouches = friendVouchRepository.findTop5ByTargetUserIdAndApprovedTrueOrderByCreatedAtDesc(otherUserId);
+        List<String> sparks = mutualChemistrySparksEngine.generatePersonalizedOpeners(myProfile, otherProfile, quiz, vouches, 4);
 
         if (quiz.isCompleted()) {
             String partnerName = (myProfile != null && myProfile.getDisplayName() != null) ? myProfile.getDisplayName() : "Your match";
@@ -155,11 +153,8 @@ public class MatchService {
 
         MatchDto.IcebreakerQuizDto quiz = icebreakerEngine.parseQuizData(match.getIcebreakerGameData());
 
-        // === AI WINGMAN (COMMENTED OUT AS OF NOW) ===
-        // List<String> sparks = aiWingmanService.generateConversationSparks(myProfile, otherProfile);
-
-        // === ALTERNATIVE 1: MUTUAL CHEMISTRY SPARKS ENGINE ===
-        List<String> sparks = mutualChemistrySparksEngine.generateMutualSparks(myProfile, otherProfile, quiz);
+        List<FriendVouch> vouches = friendVouchRepository.findTop5ByTargetUserIdAndApprovedTrueOrderByCreatedAtDesc(otherUserId);
+        List<String> sparks = mutualChemistrySparksEngine.generatePersonalizedOpeners(myProfile, otherProfile, quiz, vouches, 4);
 
         List<String> commonInterests = mutualChemistrySparksEngine.findCommonInterests(myProfile, otherProfile);
         String commonGround = !commonInterests.isEmpty()
@@ -497,6 +492,7 @@ public class MatchService {
                 .icebreakerQuiz(quizDto)
                 .lastMessage(lastMsg)
                 .lastMessageTime(lastTime)
+                .lastMessageSenderId(latestOpt.map(ChatMessage::getSenderId).orElse(null))
                 .otherProfile(candidateCard)
                 .build();
     }

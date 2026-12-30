@@ -74,6 +74,19 @@ public class FaceMatchService {
                     .build();
         }
 
+        if (selfieBase64 == null || selfieBase64.isBlank()
+                || selfieBase64.startsWith("file:") || selfieBase64.startsWith("content:")) {
+            return FaceMatchResult.builder()
+                    .match(false)
+                    .similarityScore(0.0)
+                    .confidencePercent(0.0)
+                    .selfieFacesDetected(0)
+                    .photoFacesDetected(0)
+                    .status("MISSING_SELFIE")
+                    .message("Selfie must be captured as image data before verification.")
+                    .build();
+        }
+
         String serviceUrl = config.getServiceUrl();
         if (serviceUrl == null || serviceUrl.trim().isEmpty()) {
             serviceUrl = "http://facematch:5000";
@@ -328,6 +341,24 @@ public class FaceMatchService {
                     .primaryPortraitMatched(true)
                     .results(simResults)
                     .summaryMessage("Simulated biometric pass for all photos.")
+                    .build();
+        }
+
+        if (selfieBase64OrUrl == null || selfieBase64OrUrl.isBlank()
+                || selfieBase64OrUrl.startsWith("file:") || selfieBase64OrUrl.startsWith("content:")) {
+            log.warn("Rejected invalid/local selfie reference before dispatching /match-all-photos: {}",
+                    selfieBase64OrUrl == null ? "null" : selfieBase64OrUrl.substring(0, Math.min(32, selfieBase64OrUrl.length())));
+            return BatchMatchResult.builder()
+                    .overallStatus("NO_FACE_IN_SELFIE")
+                    .isProfileVerified(false)
+                    .totalPhotos(photos.size())
+                    .matchedCount(0)
+                    .mismatchCount(0)
+                    .lifestyleCount(0)
+                    .selfieFacesDetected(0)
+                    .primaryPortraitMatched(false)
+                    .results(new ArrayList<>())
+                    .summaryMessage("Selfie must be uploaded before verification.")
                     .build();
         }
 

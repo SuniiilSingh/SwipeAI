@@ -36,6 +36,7 @@ public class ChatCryptoService {
     private final FeatureFlagsProperties properties;
     private final SecureRandom secureRandom = new SecureRandom();
     private SecretKey secretKey;
+    private SecretKey legacySecretKey;
 
     @PostConstruct
     public void init() {
@@ -43,6 +44,8 @@ public class ChatCryptoService {
         String rawKey = properties.getSecurity().getChatEncryptionKey();
         String pepper = properties.getSecurity().getServerPepper();
         this.secretKey = deriveSecretKey(rawKey, pepper);
+        // Fallback key derived from default placeholder to smoothly decrypt historical data
+        this.legacySecretKey = deriveSecretKey("generate_a_secure_32_byte_aes256_key_for_chat_encryption_", "generate_a_random_32_byte_pepper_for_password_hashing");
         log.info("ChatCryptoService initialized with AES-256-GCM authenticated encryption.");
     }
 
@@ -134,11 +137,26 @@ public class ChatCryptoService {
             byte[] iv = Base64.getDecoder().decode(ivB64);
             byte[] encryptedBytes = Base64.getDecoder().decode(encryptedB64);
 
-            Cipher cipher = Cipher.getInstance(TRANSFORMATION);
-            GCMParameterSpec spec = new GCMParameterSpec(GCM_TAG_LENGTH, iv);
-            cipher.init(Cipher.DECRYPT_MODE, secretKey, spec);
-
-            byte[] plainBytes = cipher.doFinal(encryptedBytes);
+            byte[] plainBytes;
+            try {
+                Cipher cipher = Cipher.getInstance(TRANSFORMATION);
+                GCMParameterSpec spec = new GCMParameterSpec(GCM_TAG_LENGTH, iv);
+                cipher.init(Cipher.DECRYPT_MODE, secretKey, spec);
+                plainBytes = cipher.doFinal(encryptedBytes);
+            } catch (Exception primaryEx) {
+                if (legacySecretKey != null) {
+                    try {
+                        Cipher legacyCipher = Cipher.getInstance(TRANSFORMATION);
+                        GCMParameterSpec legacySpec = new GCMParameterSpec(GCM_TAG_LENGTH, iv);
+                        legacyCipher.init(Cipher.DECRYPT_MODE, legacySecretKey, legacySpec);
+                        plainBytes = legacyCipher.doFinal(encryptedBytes);
+                    } catch (Exception legacyEx) {
+                        throw primaryEx;
+                    }
+                } else {
+                    throw primaryEx;
+                }
+            }
             return new String(plainBytes, StandardCharsets.UTF_8);
         } catch (Exception e) {
             log.error("Failed to decrypt chat message content (tampered or invalid key)", e);

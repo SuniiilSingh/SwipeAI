@@ -20,7 +20,7 @@ public enum PaymentProvider {
     CASHFREE,
 
     /**
-     * Direct SBI UPI Intent via YONO Business (yb.8120969849@sbi).
+     * Direct UPI Intent (Bharatgenericenterprises@ybl).
      */
     SBI_DIRECT_UPI,
 

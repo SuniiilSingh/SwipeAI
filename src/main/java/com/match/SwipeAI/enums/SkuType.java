@@ -7,6 +7,11 @@ package com.match.SwipeAI.enums;
  */
 public enum SkuType {
     /**
+     * ₹1 Super Spark: 1 Super Like trial micro-sachet.
+     */
+    SUPER_SPARK_1(100, "₹1 Super Spark (1 Super Like)"),
+
+    /**
      * ₹19 Super Spark: Highlights profile at the top of candidate feed.
      */
     SUPER_SPARK_19(1900, "₹19 Super Spark"),
@@ -81,6 +86,31 @@ public enum SkuType {
      * ₹899 Select Club: Quarterly high-income concierge recommendations.
      */
     SELECT_QUARTERLY_899(89900, "₹899 Select Club Quarterly"),
+
+    /**
+     * ₹79 30-Min Spotlight Boost: Top-of-stack priority visibility for 30 minutes.
+     */
+    SPOTLIGHT_BOOST_79(7900, "₹79 30-Min Spotlight Boost"),
+
+    /**
+     * ₹29 3 Swipe Rewinds: Undo accidental left swipes cleanly.
+     */
+    REWIND_PACK_29(2900, "₹29 3 Swipe Rewinds"),
+
+    /**
+     * ₹49 Like Peek: Instant unblur of 1 admirer card.
+     */
+    LIKE_PEEK_49(4900, "₹49 Like Peek Unlock"),
+
+    /**
+     * ₹39 Virtual Chai Audio Pack: 5 Masked Audio Calls (caller pays, answer free).
+     */
+    CALL_AUDIO_PACK_39(3900, "₹39 5 Audio Virtual Chai Calls"),
+
+    /**
+     * ₹79 Virtual Chai Video Pack: 3 Masked Video/Audio Calls (caller pays, answer free).
+     */
+    CALL_VIDEO_PACK_79(7900, "₹79 3 Video Virtual Chai Calls"),
 
     /**
      * ₹999 Select Club (Legacy/Anchor).

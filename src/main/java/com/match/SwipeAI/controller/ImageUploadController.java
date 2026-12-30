@@ -135,10 +135,30 @@ public class ImageUploadController {
 
     /**
      * Delete an uploaded image by its fileId.
+     * Strictly requires authentication to prevent arbitrary file deletion by anonymous actors.
      */
     @DeleteMapping("/{fileId}")
-    public ResponseEntity<Map<String, Object>> deleteImage(@PathVariable String fileId) {
-        log.info("Request to delete image: {}", fileId);
+    public ResponseEntity<Map<String, Object>> deleteImage(
+            @org.springframework.security.core.annotation.AuthenticationPrincipal java.util.UUID userId,
+            @PathVariable String fileId,
+            jakarta.servlet.http.HttpServletRequest request) {
+        String adminToken = request.getHeader("X-Admin-Token");
+        if (userId == null && (adminToken == null || adminToken.isBlank())) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of(
+                    "error", "UNAUTHORIZED",
+                    "message", "Authentication required to delete image assets."
+            ));
+        }
+
+        // Sanitize fileId to prevent path traversal
+        if (fileId == null || fileId.contains("..") || fileId.contains("/") || fileId.contains("\\")) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of(
+                    "error", "INVALID_FILE_ID",
+                    "message", "Malformed or illegal file identifier."
+            ));
+        }
+
+        log.info("Authorized request to delete image {} by user {}", fileId, userId != null ? userId : "admin");
         boolean deleted = r2StorageService.deleteFile(fileId);
         return ResponseEntity.ok(Map.of(
                 "status", deleted ? "SUCCESS" : "NOT_FOUND_OR_SKIPPED",

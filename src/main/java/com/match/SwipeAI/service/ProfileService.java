@@ -18,6 +18,7 @@ import com.match.SwipeAI.enums.MatchStatus;
 import com.match.SwipeAI.enums.TicketCategory;
 import com.match.SwipeAI.enums.TicketStatus;
 import com.match.SwipeAI.model.AccountDeletionLog;
+import com.match.SwipeAI.model.FriendVouch;
 import com.match.SwipeAI.model.Interaction;
 import com.match.SwipeAI.model.Match;
 import com.match.SwipeAI.model.SupportTicket;
@@ -47,8 +48,48 @@ public class ProfileService {
     private final com.match.SwipeAI.service.engine.MatchKarmaService karmaService;
     private final CosmicChemistryEngine cosmicChemistryEngine;
     private final com.match.SwipeAI.service.integration.FaceMatchService faceMatchService;
+    private final com.match.SwipeAI.service.integration.PushNotificationService pushNotificationService;
     private final AccountDeletionLogRepository accountDeletionLogRepository;
+    private final FriendVouchRepository friendVouchRepository;
+    private final EmailAuthService emailAuthService;
     private final ObjectMapper objectMapper = new ObjectMapper();
+
+    private static final Set<String> CONSUMER_EMAIL_DOMAINS = Set.of(
+            "gmail.com", "googlemail.com", "yahoo.com", "yahoo.co.in", "yahoo.in",
+            "hotmail.com", "outlook.com", "live.com", "msn.com", "icloud.com",
+            "me.com", "rediffmail.com", "proton.me", "protonmail.com", "aol.com",
+            "zoho.com", "yandex.com", "gmx.com", "mail.com", "pm.me"
+    );
+
+    private static final Map<String, String> KNOWN_ORGS = Map.ofEntries(
+            Map.entry("iitb.ac.in", "IIT Bombay"),
+            Map.entry("iitd.ac.in", "IIT Delhi"),
+            Map.entry("iitm.ac.in", "IIT Madras"),
+            Map.entry("iitk.ac.in", "IIT Kanpur"),
+            Map.entry("iitkgp.ac.in", "IIT Kharagpur"),
+            Map.entry("iitr.ac.in", "IIT Roorkee"),
+            Map.entry("iith.ac.in", "IIT Hyderabad"),
+            Map.entry("iima.ac.in", "IIM Ahmedabad"),
+            Map.entry("iimb.ac.in", "IIM Bangalore"),
+            Map.entry("iimc.ac.in", "IIM Calcutta"),
+            Map.entry("bits-pilani.ac.in", "BITS Pilani"),
+            Map.entry("nitk.edu.in", "NITK Surathkal"),
+            Map.entry("isb.edu", "ISB Hyderabad"),
+            Map.entry("du.ac.in", "Delhi University"),
+            Map.entry("razorpay.com", "Razorpay"),
+            Map.entry("swiggy.in", "Swiggy"),
+            Map.entry("zomato.com", "Zomato"),
+            Map.entry("flipkart.com", "Flipkart"),
+            Map.entry("zeptonow.com", "Zepto"),
+            Map.entry("cred.club", "CRED"),
+            Map.entry("meesho.com", "Meesho"),
+            Map.entry("phonepe.com", "PhonePe"),
+            Map.entry("infosys.com", "Infosys"),
+            Map.entry("tcs.com", "TCS"),
+            Map.entry("google.com", "Google"),
+            Map.entry("microsoft.com", "Microsoft"),
+            Map.entry("amazon.com", "Amazon")
+    );
 
     public ProfileDto.ProfileResponse getProfile(UUID userId) {
         User user = userRepository.findById(userId)
@@ -74,6 +115,7 @@ public class ProfileService {
         if (request.getBirthDate() != null) user.setBirthDate(request.getBirthDate());
         if (request.getLatitude() != null) user.setLatitude(request.getLatitude());
         if (request.getLongitude() != null) user.setLongitude(request.getLongitude());
+        if (request.getIsDiscreetMode() != null) user.setIsDiscreetMode(request.getIsDiscreetMode());
         if (request.getEmail() != null) {
             String cleanEmail = sanitize(request.getEmail().toLowerCase(), 150);
             user.setEmail(cleanEmail != null && cleanEmail.isBlank() ? null : cleanEmail);
@@ -769,6 +811,8 @@ public class ProfileService {
         String liveStatus = user.getLivenessStatus() != null ? user.getLivenessStatus()
                 : (isRetryNeeded ? "RETRY_NEEDED" : (Boolean.TRUE.equals(user.getFaceVerified()) ? "VERIFIED" : "PENDING"));
 
+        ensureReferralCode(user);
+        boolean isBoostActive = user.getBoostExpiry() != null && user.getBoostExpiry().isAfter(OffsetDateTime.now());
         return ProfileDto.ProfileResponse.builder()
                 .userId(user.getId())
                 .phoneE164(user.getPhoneE164())
@@ -781,6 +825,7 @@ public class ProfileService {
                 .birthDate(birthDate)
                 .gender(user.getGender())
                 .intent(user.getIntent())
+                .isDiscreetMode(Boolean.TRUE.equals(user.getIsDiscreetMode()))
                 .digilockerVerified(Boolean.TRUE.equals(user.getDigilockerVerified()))
                 .whatsappVerified(Boolean.TRUE.equals(user.getWhatsappVerified()))
                 .faceVerified(Boolean.TRUE.equals(user.getFaceVerified()))
@@ -841,7 +886,292 @@ public class ProfileService {
                 .selectedMemeUrl(profile.getSelectedMemeUrl())
                 .selectedMemeTitle(profile.getSelectedMemeTitle())
                 .photosVerificationJson(profile.getPhotosVerificationJson())
+                .rewindsBalance(user.getRewindsBalance() != null ? user.getRewindsBalance() : 0)
+                .likePeeksBalance(user.getLikePeeksBalance() != null ? user.getLikePeeksBalance() : 0)
+                .audioCallCredits(user.getAudioCallCredits() != null ? user.getAudioCallCredits() : 0)
+                .videoCallCredits(user.getVideoCallCredits() != null ? user.getVideoCallCredits() : 0)
+                .isBoostActive(isBoostActive)
+                .boostExpiry(isBoostActive ? user.getBoostExpiry().toString() : null)
+                .referralCode(user.getReferralCode())
+                .verifiedReferralCount(user.getVerifiedReferralCount() != null ? user.getVerifiedReferralCount() : 0)
+                .referralRewardClaimed(Boolean.TRUE.equals(user.getReferralRewardClaimed()))
+                .verifiedDomain(profile.getVerifiedDomain())
+                .verifiedOrgName(profile.getVerifiedOrgName())
+                .verifiedOrgType(profile.getVerifiedOrgType())
+                .vouchToken(profile.getVouchToken())
+                .friendVouches(getFriendVouchDtos(user.getId()))
                 .build();
+    }
+
+    public List<ProfileDto.FriendVouchDto> getFriendVouchDtos(UUID userId) {
+        return friendVouchRepository.findTop5ByTargetUserIdAndApprovedTrueOrderByCreatedAtDesc(userId).stream()
+                .map(v -> ProfileDto.FriendVouchDto.builder()
+                        .id(v.getId())
+                        .authorName(v.getAuthorName())
+                        .relationshipTag(v.getRelationshipTag())
+                        .vouchTag(v.getVouchTag())
+                        .quote(v.getQuote())
+                        .createdAt(v.getCreatedAt() != null ? v.getCreatedAt().toString() : null)
+                        .build())
+                .toList();
+    }
+
+    private Map<String, String> resolveOrganizationFromEmail(String email, String orgNameOverride) {
+        String clean = EmailAuthService.normalizeEmail(email);
+        if (!EmailAuthService.isValidEmail(clean) || !clean.contains("@")) {
+            throw new IllegalArgumentException("Please enter a valid work or university email address.");
+        }
+        String domain = clean.substring(clean.indexOf('@') + 1).trim().toLowerCase();
+        if (CONSUMER_EMAIL_DOMAINS.contains(domain)) {
+            throw new IllegalArgumentException("Please use your official work or college/alumni email (personal Gmail/Yahoo/Outlook addresses cannot verify an organization badge).");
+        }
+        String orgType = (domain.endsWith(".ac.in") || domain.endsWith(".edu") || domain.endsWith(".edu.in")
+                || domain.endsWith(".ac.uk") || domain.startsWith("alumni.")) ? "ALUMNI" : "WORK";
+
+        String orgName = (orgNameOverride != null && !orgNameOverride.isBlank())
+                ? orgNameOverride.trim()
+                : KNOWN_ORGS.getOrDefault(domain, formatDomainTitle(domain));
+        if (orgName.length() > 80) orgName = orgName.substring(0, 80);
+
+        return Map.of("domain", domain, "orgName", orgName, "orgType", orgType);
+    }
+
+    private String formatDomainTitle(String domain) {
+        String core = domain.split("\\.")[0];
+        if (core.isBlank()) return domain;
+        String[] parts = core.split("[-_]");
+        StringBuilder sb = new StringBuilder();
+        for (String part : parts) {
+            if (part.isEmpty()) continue;
+            if (!sb.isEmpty()) sb.append(' ');
+            sb.append(part.length() <= 3 ? part.toUpperCase() : Character.toUpperCase(part.charAt(0)) + part.substring(1));
+        }
+        return sb.isEmpty() ? domain : sb.toString();
+    }
+
+    public Map<String, Object> sendDomainBadgeOtp(UUID userId, String email, String orgNameOverride) {
+        Map<String, String> org = resolveOrganizationFromEmail(email, orgNameOverride);
+        emailAuthService.sendOtp(email);
+        return Map.of(
+                "success", true,
+                "domain", org.get("domain"),
+                "orgName", org.get("orgName"),
+                "orgType", org.get("orgType"),
+                "message", "6-digit verification code sent to " + email.trim()
+        );
+    }
+
+    @Transactional
+    public Map<String, Object> verifyDomainBadgeOtp(UUID userId, String email, String otp, String orgNameOverride) {
+        Map<String, String> org = resolveOrganizationFromEmail(email, orgNameOverride);
+        EmailAuthService.VerifyResult result = emailAuthService.verifyOtpResult(email, otp);
+        if (result != EmailAuthService.VerifyResult.SUCCESS) {
+            String msg = switch (result) {
+                case EXPIRED -> "Code expired. Please request a fresh OTP.";
+                case TOO_MANY_ATTEMPTS -> "Too many incorrect attempts. Request a new OTP.";
+                case NOT_FOUND -> "No active OTP found for this email. Please send a code first.";
+                default -> "Invalid 6-digit verification code.";
+            };
+            return Map.of("success", false, "message", msg);
+        }
+
+        Profile profile = profileRepository.findById(userId)
+                .orElseGet(() -> Profile.builder().userId(userId).displayName("User").build());
+        profile.setVerifiedDomain(org.get("domain"));
+        profile.setVerifiedOrgName(org.get("orgName"));
+        profile.setVerifiedOrgType(org.get("orgType"));
+        profile.setDomainVerifiedAt(OffsetDateTime.now());
+        if ("ALUMNI".equals(org.get("orgType")) && (profile.getInstitute() == null || profile.getInstitute().isBlank())) {
+            profile.setInstitute(org.get("orgName"));
+        } else if ("WORK".equals(org.get("orgType")) && (profile.getCompany() == null || profile.getCompany().isBlank())) {
+            profile.setCompany(org.get("orgName"));
+        }
+        profileRepository.save(profile);
+
+        return Map.of(
+                "success", true,
+                "verifiedDomain", org.get("domain"),
+                "verifiedOrgName", org.get("orgName"),
+                "verifiedOrgType", org.get("orgType"),
+                "message", ("ALUMNI".equals(org.get("orgType")) ? "🎓 Alumni badge verified: " : "🏢 Work badge verified: ") + org.get("orgName")
+        );
+    }
+
+    @Transactional
+    public void clearDomainBadge(UUID userId) {
+        profileRepository.findById(userId).ifPresent(profile -> {
+            profile.setVerifiedDomain(null);
+            profile.setVerifiedOrgName(null);
+            profile.setVerifiedOrgType(null);
+            profile.setDomainVerifiedAt(null);
+            profileRepository.save(profile);
+        });
+    }
+
+    @Transactional
+    public String ensureVouchToken(Profile profile) {
+        if (profile.getVouchToken() != null && !profile.getVouchToken().isBlank()) {
+            return profile.getVouchToken();
+        }
+        String token = "vch_" + UUID.randomUUID().toString().replace("-", "").substring(0, 10);
+        profile.setVouchToken(token);
+        profileRepository.save(profile);
+        return token;
+    }
+
+    @Transactional
+    public Map<String, Object> getMyVouches(UUID userId) {
+        Profile profile = profileRepository.findById(userId)
+                .orElseGet(() -> profileRepository.save(Profile.builder().userId(userId).displayName("User").build()));
+        String token = ensureVouchToken(profile);
+        return Map.of(
+                "vouchToken", token,
+                "shareUrl", "https://blunderr.in/vouch/" + token,
+                "vouches", getFriendVouchDtos(userId)
+        );
+    }
+
+    @Transactional
+    public boolean deleteMyVouch(UUID userId, UUID vouchId) {
+        FriendVouch vouch = friendVouchRepository.findById(vouchId).orElse(null);
+        if (vouch == null || !vouch.getTargetUserId().equals(userId)) {
+            return false;
+        }
+        friendVouchRepository.delete(vouch);
+        return true;
+    }
+
+    public Profile findProfileByVouchToken(String token) {
+        if (token == null || token.isBlank()) return null;
+        return profileRepository.findByVouchToken(token.trim()).orElse(null);
+    }
+
+    @Transactional
+    public FriendVouch submitPublicVouch(String token, String authorName, String relationshipTag, String vouchTag, String quote) {
+        Profile target = findProfileByVouchToken(token);
+        if (target == null) {
+            throw new IllegalArgumentException("Invalid or expired friend vouch link.");
+        }
+        String cleanAuthor = authorName != null ? authorName.trim() : "";
+        String cleanQuote = quote != null ? quote.trim() : "";
+        if (cleanAuthor.isEmpty() || cleanQuote.length() < 8) {
+            throw new IllegalArgumentException("Please enter your name and a short compliment (at least 8 characters).");
+        }
+        if (cleanAuthor.length() > 50) cleanAuthor = cleanAuthor.substring(0, 50);
+        if (cleanQuote.length() > 160) cleanQuote = cleanQuote.substring(0, 160);
+        String cleanRel = (relationshipTag != null && !relationshipTag.isBlank()) ? relationshipTag.trim() : "Close Friend";
+        String cleanTag = (vouchTag != null && !vouchTag.isBlank()) ? vouchTag.trim() : "Zero Drama 🛡️";
+
+        List<FriendVouch> existing = friendVouchRepository.findByTargetUserIdOrderByCreatedAtDesc(target.getUserId());
+        if (existing.size() >= 10) {
+            friendVouchRepository.delete(existing.get(existing.size() - 1));
+        }
+
+        FriendVouch saved = friendVouchRepository.save(FriendVouch.builder()
+                .targetUserId(target.getUserId())
+                .authorName(cleanAuthor)
+                .relationshipTag(cleanRel)
+                .vouchTag(cleanTag)
+                .quote(cleanQuote)
+                .approved(true)
+                .build());
+
+        try {
+            pushNotificationService.sendPushToUser(
+                    target.getUserId(),
+                    "💬 New Friend Vouch Added!",
+                    cleanAuthor + " (" + cleanRel + ") vouched for your profile: \"" + cleanTag + "\"",
+                    Map.of("type", "SYSTEM", "url", "/(tabs)/profile")
+            );
+        } catch (Exception ignored) {}
+
+        return saved;
+    }
+
+    private String ensureReferralCode(User user) {
+        if (user.getReferralCode() != null && !user.getReferralCode().isBlank()) {
+            return user.getReferralCode();
+        }
+        String code = "BLD" + user.getId().toString().replace("-", "").substring(0, 5).toUpperCase();
+        user.setReferralCode(code);
+        userRepository.save(user);
+        return code;
+    }
+
+    public Map<String, Object> getReferralSummary(UUID userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        String code = ensureReferralCode(user);
+        Map<String, Object> res = new LinkedHashMap<>();
+        res.put("referralCode", code);
+        res.put("verifiedReferralCount", user.getVerifiedReferralCount() != null ? user.getVerifiedReferralCount() : 0);
+        res.put("referralRewardClaimed", Boolean.TRUE.equals(user.getReferralRewardClaimed()));
+        res.put("faceVerified", Boolean.TRUE.equals(user.getFaceVerified()));
+        res.put("rewardDescription", "Both get +3 Days VIP Plus & +1 Spotlight Boost once friend passes 3D Selfie verification.");
+        return res;
+    }
+
+    @Transactional
+    public Map<String, Object> applyReferralCode(UUID userId, String rawCode) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        String cleanCode = rawCode != null ? rawCode.trim().toUpperCase() : "";
+        if (cleanCode.isEmpty()) {
+            return Map.of("success", false, "message", "Referral code is required.");
+        }
+        if (user.getReferredByUserId() != null || Boolean.TRUE.equals(user.getReferralRewardClaimed())) {
+            return Map.of("success", false, "message", "A referral code has already been applied to this account.");
+        }
+        User referrer = userRepository.findByReferralCodeIgnoreCase(cleanCode).orElse(null);
+        if (referrer == null) {
+            return Map.of("success", false, "message", "Invalid referral code.");
+        }
+        if (referrer.getId().equals(userId)) {
+            return Map.of("success", false, "message", "You cannot apply your own referral code.");
+        }
+
+        user.setReferredByUserId(referrer.getId());
+        userRepository.save(user);
+
+        if (Boolean.TRUE.equals(user.getFaceVerified())) {
+            grantReferralBonusIfEligible(user);
+            return Map.of("success", true, "unlocked", true,
+                    "message", "Referral applied! +3 Days Plus & +1 Spotlight Boost credited to you and your friend.");
+        }
+        return Map.of("success", true, "unlocked", false,
+                "message", "Code linked! Complete 3D Selfie verification to unlock +3 Days Plus & +1 Spotlight Boost for both.");
+    }
+
+    private void grantReferralBonusIfEligible(User verifiedUser) {
+        if (verifiedUser == null || verifiedUser.getReferredByUserId() == null
+                || Boolean.TRUE.equals(verifiedUser.getReferralRewardClaimed())) {
+            return;
+        }
+        User referrer = userRepository.findById(verifiedUser.getReferredByUserId()).orElse(null);
+        if (referrer == null) return;
+
+        OffsetDateTime now = OffsetDateTime.now();
+        for (User recipient : List.of(verifiedUser, referrer)) {
+            OffsetDateTime base = (recipient.getPassExpiry() != null && recipient.getPassExpiry().isAfter(now))
+                    ? recipient.getPassExpiry() : now;
+            recipient.setHasActivePass(true);
+            recipient.setPassExpiry(base.plusDays(3));
+            recipient.setBoostsBalance((recipient.getBoostsBalance() != null ? recipient.getBoostsBalance() : 0) + 1);
+        }
+        verifiedUser.setReferralRewardClaimed(true);
+        referrer.setVerifiedReferralCount((referrer.getVerifiedReferralCount() != null ? referrer.getVerifiedReferralCount() : 0) + 1);
+        userRepository.save(verifiedUser);
+        userRepository.save(referrer);
+
+        try {
+            pushNotificationService.sendPushToUser(
+                    referrer.getId(),
+                    "🎁 Verified Referral Bonus Unlocked!",
+                    "Your friend passed 3D verification! +3 Days VIP Plus & +1 Spotlight Boost added.",
+                    Map.of("type", "SYSTEM", "url", "/(tabs)/profile")
+            );
+        } catch (Exception ignored) {}
+        log.info("Granted 2-sided verified referral rewards for referee {} and referrer {}", verifiedUser.getId(), referrer.getId());
     }
 
     public List<String> extractUserMicroCircles(Profile profile) {
@@ -866,19 +1196,40 @@ public class ProfileService {
         return circles.stream().distinct().limit(5).toList();
     }
 
+    private final java.util.concurrent.ConcurrentHashMap<UUID, Boolean> activeSelfieVerifications = new java.util.concurrent.ConcurrentHashMap<>();
+    private final java.util.concurrent.ConcurrentHashMap<UUID, Boolean> pendingSelfieReverifications = new java.util.concurrent.ConcurrentHashMap<>();
+
     public void triggerAsyncSelfieVerification(UUID userId) {
+        if (userId == null) return;
+        if (activeSelfieVerifications.putIfAbsent(userId, Boolean.TRUE) != null) {
+            pendingSelfieReverifications.put(userId, Boolean.TRUE);
+            log.debug("Coalesced duplicate async selfie verification trigger for user {}", userId);
+            return;
+        }
         java.util.concurrent.CompletableFuture.runAsync(() -> {
             try {
-                // Allow DB transaction to commit and give user visible PENDING state before background completion
-                Thread.sleep(2000);
-                User u = userRepository.findById(userId).orElse(null);
-                Profile p = profileRepository.findById(userId).orElse(null);
-                if (u == null || p == null) return;
-
-                String selfie = p.getSelfieUrl();
-                if (selfie == null || selfie.isBlank()) {
-                    return;
+                runSingleFlightSelfieVerification(userId);
+            } finally {
+                activeSelfieVerifications.remove(userId);
+                if (pendingSelfieReverifications.remove(userId) != null) {
+                    triggerAsyncSelfieVerification(userId);
                 }
+            }
+        });
+    }
+
+    private void runSingleFlightSelfieVerification(UUID userId) {
+        try {
+            // Brief flush window so calling HTTP transaction commits before async reads
+            Thread.sleep(300);
+            User u = userRepository.findById(userId).orElse(null);
+            Profile p = profileRepository.findById(userId).orElse(null);
+            if (u == null || p == null) return;
+
+            String selfie = sanitizePhotoUrl(p.getSelfieUrl());
+            if (selfie == null || selfie.isBlank()) {
+                return;
+            }
 
                 List<FaceMatchService.PhotoSlotItemDto> photoSlots = new ArrayList<>();
                 if (p.getPhoto1() != null && !p.getPhoto1().isBlank()) {
@@ -1002,7 +1353,26 @@ public class ProfileService {
                     }
                 }
 
-                if (batchRes.isProfileVerified() || primarySlotPassed) {
+                String overallStatus = batchRes.getOverallStatus();
+                if ("SERVICE_UNAVAILABLE".equalsIgnoreCase(overallStatus)) {
+                    log.warn("FaceMatch engine unavailable during async verification for user {}; preserving PENDING state.", userId);
+                    return;
+                }
+                if ("NO_FACE_IN_SELFIE".equalsIgnoreCase(overallStatus) || "LOW_LIGHT".equalsIgnoreCase(overallStatus)) {
+                    freshUser.setFaceVerified(false);
+                    freshUser.setNeedsLivenessRetry(true);
+                    freshUser.setLivenessStatus("RETRY_NEEDED");
+                    freshProfile.setVerificationStatus("RETRY_NEEDED");
+                    userRepository.save(freshUser);
+                    profileRepository.save(freshProfile);
+                    log.warn("Selfie verification needs retake ({}) for user {}", overallStatus, userId);
+                    return;
+                }
+
+                boolean verdictPassed = "VERIFIED".equalsIgnoreCase(overallStatus)
+                        || (batchRes.isProfileVerified() && primarySlotPassed);
+
+                if (verdictPassed) {
                     freshUser.setFaceVerified(true);
                     freshUser.setNeedsLivenessRetry(false);
                     freshUser.setLivenessStatus("VERIFIED");
@@ -1012,8 +1382,9 @@ public class ProfileService {
                     userRepository.save(freshUser);
                     freshProfile.setVerificationStatus("VERIFIED");
                     profileRepository.save(freshProfile);
-                    log.info("Multi-photo selfie verification PASSED for user {}: verified real photo active in primary slot",
-                            userId);
+                    grantReferralBonusIfEligible(freshUser);
+                    log.info("Multi-photo selfie verification PASSED for user {} (matched={}, mismatches={})",
+                            userId, batchRes.getMatchedCount(), batchRes.getMismatchCount());
                 } else {
                     freshUser.setFaceVerified(false);
                     freshUser.setNeedsLivenessRetry(false);
@@ -1021,12 +1392,12 @@ public class ProfileService {
                     freshProfile.setVerificationStatus("REJECTED");
                     userRepository.save(freshUser);
                     profileRepository.save(freshProfile);
-                    log.warn("Multi-photo selfie verification REJECTED for user {}: primary photos matched under 60% threshold.", userId);
+                    log.warn("Multi-photo selfie verification REJECTED for user {}: status={}, matched={}, mismatches={}",
+                            userId, overallStatus, batchRes.getMatchedCount(), batchRes.getMismatchCount());
                 }
             } catch (Exception e) {
                 log.error("Async multi-photo selfie verification failed for user {}: {}", userId, e.getMessage());
             }
-        });
     }
 
     private String sanitize(String value, int maxLen) {

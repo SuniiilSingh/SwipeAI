@@ -98,9 +98,14 @@ app:
       public-domain: ${R2_PUBLIC_DOMAIN:https://pub-f218f1444ed840668824b64cd9e1f00d.r2.dev}
     upi-direct:
       enabled: ${FEATURE_UPI_DIRECT_ENABLED:true}
-      merchant-vpa: ${UPI_MERCHANT_VPA:yb.8120969849@sbi}
+      merchant-vpa: ${UPI_MERCHANT_VPA:Bharatgenericenterprises@ybl}
       merchant-name: ${UPI_MERCHANT_NAME:Bharat Generic Enterprises}
       mcc: ${UPI_MCC:5734}
+    iap:
+      enabled: ${FEATURE_IAP_ENABLED:true}
+      sandbox: ${IAP_SANDBOX_MODE:true}
+      google-package-name: ${GOOGLE_PLAY_PACKAGE_NAME:com.blunderr.dating}
+      google-service-account-json: ${GOOGLE_PLAY_SERVICE_ACCOUNT_JSON:}
     firebase:
       enabled: ${FEATURE_FIREBASE_ENABLED:true}
       api-key: ${FIREBASE_API_KEY:}
@@ -112,3 +117,10 @@ app:
       api-key: ${SECONDARY_OTP_API_KEY:}
       sender-id: ${SECONDARY_OTP_SENDER_ID:}
       template-id: ${SECONDARY_OTP_TEMPLATE_ID:}
+
+smtp:
+  host: ${SMTP_HOST:}
+  port: ${SMTP_PORT:587}
+  username: ${SMTP_USERNAME:}
+  password: ${SMTP_PASSWORD:}
+  from: ${SMTP_FROM:auth@blunderr.in}

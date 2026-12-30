@@ -15,5 +15,6 @@ public interface ChatMessageRepository extends JpaRepository<ChatMessage, UUID> 
     List<ChatMessage> findByMatchIdOrderByCreatedAtAsc(UUID matchId, Pageable pageable);
     Optional<ChatMessage> findFirstByMatchIdOrderByCreatedAtDesc(UUID matchId);
     long countByMatchId(UUID matchId);
+    long countBySenderIdAndCreatedAtAfter(UUID senderId, java.time.OffsetDateTime createdAt);
     void deleteByMatchId(UUID matchId);
 }
